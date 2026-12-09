@@ -1,0 +1,24 @@
+# Security Policy
+
+This is a reference platform, not a production-hardened deployment. Only the latest
+`main` branch receives fixes. Never use real customer data in local demos.
+
+Report suspected vulnerabilities privately through GitHub's **Security → Report a
+vulnerability** when available, or use the repository owner's GitHub profile contact
+channel to arrange disclosure. Do not publish exploit details or credentials in issues.
+
+## Required controls
+
+- Triage is read-only and scoped to explicit namespaces and resources; no secrets,
+  write verbs, exec, wildcard permissions, or direct remediation.
+- GitOps changes require a pull request, passing validation, and human review.
+- Treat logs, model responses, webhooks, and external manifests as untrusted input.
+- Keep credentials in environment injection or a secret manager. Redact sensitive
+  values in logs and test fixtures.
+- Containers must be non-root, use a read-only root filesystem, declare resource
+  limits, drop capabilities, and pin image digests when added in TASK-02.
+- Security checks fail on missing tools, missing schemas, detected secrets, and
+  high/critical dependency or configuration findings. Do not add broad suppressions.
+
+Scanner data is fetched during bootstrap and reused offline during checks. Refresh
+the environment regularly; cached data cannot detect vulnerabilities published later.
