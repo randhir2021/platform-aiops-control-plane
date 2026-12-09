@@ -1,6 +1,6 @@
 PYTHON ?= python
 
-.PHONY: lint security test check bootstrap prepare-local up-local down-local smoke-local
+.PHONY: lint security test check bootstrap prepare-local up-local down-local smoke-local security-image-local
 lint security test:
 	$(PYTHON) scripts/check.py $@
 
@@ -20,3 +20,6 @@ down-local:
 
 smoke-local:
 	$(PYTHON) -m scripts.smoke
+
+security-image-local:
+	$(PYTHON) scripts/check.py image

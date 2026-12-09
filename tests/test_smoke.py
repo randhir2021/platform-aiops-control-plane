@@ -2,6 +2,7 @@
 
 import base64
 import json
+import secrets
 from typing import Any
 from unittest.mock import Mock
 
@@ -43,6 +44,120 @@ def test_missing_backend_evidence_fails_without_claiming_success(
         smoke.wait_for_evidence("ab" * 16, timeout=1)
 
 
-def test_smoke_rejects_external_urls() -> None:
+@pytest.mark.parametrize("url", ["https://example.com", "http://127.0.0.1:80@example.com/"])
+def test_smoke_rejects_external_urls(url: str) -> None:
     with pytest.raises(ValueError, match="loopback"):
-        smoke.get("https://example.com")
+        smoke.get(url)
+
+
+@pytest.mark.parametrize("trace_link", ["${__value.raw}", ""])
+def test_grafana_verifies_the_provisioned_link_without_exposing_credentials(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    trace_link: str,
+) -> None:
+    credential = secrets.token_urlsafe(32)
+    monkeypatch.setattr(
+        smoke,
+        "kubectl",
+        Mock(
+            return_value=json.dumps(
+                {
+                    "data": {"password": base64.b64encode(credential.encode()).decode()},
+                }
+            )
+        ),
+    )
+
+    def response(url: str, *, authorization: str) -> tuple[int, Any, str]:
+        assert base64.b64decode(authorization.removeprefix("Basic ")).decode() == (
+            "demo-admin:" + credential
+        )
+        if url.endswith("/health"):
+            return 200, {"status": "OK"}, ""
+        if url.endswith("/loki"):
+            return (
+                200,
+                {
+                    "jsonData": {
+                        "derivedFields": [
+                            {"datasourceUid": "tempo", "url": trace_link},
+                        ]
+                    }
+                },
+                "",
+            )
+        return (
+            200,
+            {
+                "jsonData": {
+                    "tracesToLogsV2": {
+                        "datasourceUid": "loki",
+                        "filterByTraceID": True,
+                    }
+                }
+            },
+            "",
+        )
+
+    monkeypatch.setattr(smoke, "get", response)
+    if trace_link:
+        assert smoke.grafana_checks() == {"tempo": "OK", "loki": "OK", "trace_log_links": "OK"}
+    else:
+        with pytest.raises(RuntimeError, match="trace link"):
+            smoke.grafana_checks()
+    captured = capsys.readouterr()
+    assert credential not in captured.out + captured.err
+
+
+@pytest.mark.parametrize("failure", ["correlation", "health"])
+def test_grafana_rejects_broken_correlation_or_backend_health(
+    monkeypatch: pytest.MonkeyPatch,
+    failure: str,
+) -> None:
+    encoded = base64.b64encode(secrets.token_urlsafe(32).encode()).decode()
+    monkeypatch.setattr(
+        smoke,
+        "kubectl",
+        Mock(
+            return_value=json.dumps(
+                {
+                    "data": {"password": encoded},
+                }
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        smoke,
+        "get",
+        Mock(
+            side_effect=[
+                (
+                    200,
+                    {
+                        "jsonData": {
+                            "derivedFields": [
+                                {"datasourceUid": "tempo", "url": "${__value.raw}"},
+                            ]
+                        }
+                    },
+                    "",
+                ),
+                (
+                    200,
+                    {
+                        "jsonData": {
+                            "tracesToLogsV2": {
+                                "datasourceUid": "loki",
+                                "filterByTraceID": failure != "correlation",
+                            }
+                        }
+                    },
+                    "",
+                ),
+                (503, {"status": "ERROR"}, ""),
+            ]
+        ),
+    )
+    with pytest.raises(RuntimeError, match="log correlation|health"):
+        smoke.grafana_checks()

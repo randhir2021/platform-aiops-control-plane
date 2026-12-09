@@ -35,6 +35,16 @@ def test_unknown_gate_is_rejected() -> None:
         check.commands("apply")
 
 
+def test_image_gate_uses_the_local_image_and_does_not_hide_unfixed_findings() -> None:
+    (command,) = check.commands("image")
+    assert command[-1] == "platform-aiops-demo:task02"
+    assert command[command.index("--image-src") + 1] == "docker"
+    assert command[command.index("--severity") + 1] == "HIGH,CRITICAL"
+    assert command[command.index("--exit-code") + 1] == "1"
+    assert "--offline-scan" in command
+    assert not {"--ignore-unfixed", "--ignorefile", "--skip-files"}.intersection(command)
+
+
 def test_bootstrap_rejects_non_release_host() -> None:
     with pytest.raises(ValueError, match="official HTTPS"):
         bootstrap.verified_download("https://example.com/tool", "0" * 64)

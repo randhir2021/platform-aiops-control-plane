@@ -20,9 +20,9 @@ Git Bash, the workspace Python 3.13 venv, and the repository's pinned tools:
 ./scripts/local-windows.ps1 -Targets prepare-local
 ```
 
-Both commands passed on the configured Windows/WSL 2 host. `up-local`, actual
-Kubernetes telemetry, and teardown remain unverified; installing the runtime does
-not establish those acceptance results. The launcher restores PATH afterwards,
+The launcher has also exercised `up-local`, `smoke-local`, and repeated
+`down-local` on the configured Windows/WSL 2 host. See the validation record for
+actual timings and the exact tested image. The launcher restores PATH afterwards,
 so the system-wide kubectl remains available to other projects. Run its targets
 from PowerShell; do not dot-source it. See the current
 [validation record](task02-validation.md).
@@ -58,8 +58,11 @@ startup errors attempt cleanup and preserve the original error. Successful smoke
 forwards terminate automatically. Local ports 18080, 13200, 13100, and 13000 must
 be free.
 
-Successful runs write `.cache/local/telemetry.json` containing retrieved responses
-and `.cache/local/startup.json` containing actual timing, image references, Docker
+Successful runs write `.cache/local/telemetry.json` containing all five response
+statuses/timings and the retained traces/logs. `.cache/local/grafana.json` records
+authenticated data-source health and provisioned link checks; the generated
+credential stays in memory. `.cache/local/startup.json` contains actual timing,
+image references, Docker
 resources/version, KinD and kubectl versions. These files are ignored by Git.
 Cleanup verifies that the project cluster is absent and removes its kubeconfig
 and ownership marker. It retains evidence and shared Docker image/build caches;
@@ -68,10 +71,17 @@ it never prunes images, volumes, networks, or other projects.
 ## Timing and downloads
 
 `prepare-local` inspects/caches the pinned Python and KinD node images and builds
-the demo with a fully pinned runtime requirements file. Cold image/package
+the demo with a fully pinned runtime requirements file. It then runs the local
+Trivy image gate and fails on any HIGH/CRITICAL finding, including unfixed ones.
+This gate needs the bootstrap's offline scanner cache and runs before any
+cluster is created. `make security-image-local` reruns it independently.
+Cold image/package
 downloads need internet access. A repeated preparation uses Docker's image/build
 cache. Base-image pinning and dependency versions fix the inputs; the resulting
 local app digest is measured after import, not fabricated in source control.
+The Python 3.13 runtime uses a digest-pinned Alpine base and exact patched APK
+versions. Pip and its `ensurepip` recovery wheel are removed after installing the
+locked application dependencies; package installation is a build-time operation.
 
 The startup clock begins after preparation and stops only after telemetry is
 retrieved. It includes KinD creation, local image import, backend image pulls,
@@ -85,8 +95,11 @@ build is different from a warm containerd backend cache; do not describe one as
 the other. To claim fully cached startup, measure with the actual node image
 cache conditions and state how that cache was prepared. The five-minute target
 is enforced on the recorded startup interval, and a slower run fails with its
-evidence retained. No cold, cached, or under-five-minute result has yet been
-measured on the current Windows host.
+evidence retained. The corrected application completed startup and telemetry
+verification in 142.133 seconds on the documented Windows/WSL 2 host, with
+4.145 seconds of preparation. This used cached host inputs and a fresh KinD node
+whose backend images were not preloaded. It is not a fully cold toolchain/download
+benchmark or a fully warm node-cache benchmark. See the validation record.
 
 ## Inspect Grafana and generate traffic
 
@@ -146,8 +159,10 @@ of the locally built app; never deploy `.cache/local-stack.yaml`. Startup render
 again with the actual app digest and validates that runtime manifest before
 applying it. Tests include real loopback HTTP and OTLP protobuf transport.
 
-These gates do not certify backend config compatibility, image vulnerabilities,
-Kubernetes admission, Grafana navigation, sampling behavior, or startup speed.
-Those require live runtime validation. Loki/Tempo are unauthenticated within this
+The static gates do not replace live runtime validation. The application image
+has its own offline gate, and the live smoke test checks real Tempo/Loki queries,
+retained error/slow traces, Grafana backend health, and provisioned correlation
+links. It does not automate visual browser navigation or scan the external
+backend images. Loki/Tempo are unauthenticated within this
 trusted cluster. Workload security restrictions and the privileged KinD node
 boundary are described in [ADR-005](adr/005-local-demo-telemetry.md).

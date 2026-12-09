@@ -11,17 +11,26 @@ import time
 from contextlib import ExitStack
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
-from scripts.local import KUBECONFIG, NAME, STATE
+from scripts.local import KUBECONFIG, NAME, STATE, kubectl
 
 
-def get(url: str, fault: str = "none") -> tuple[int, Any, str]:
-    if not url.startswith("http://127.0.0.1:"):
+def get(url: str, fault: str = "none", *, authorization: str | None = None) -> tuple[int, Any, str]:
+    parsed = urlsplit(url)
+    if (
+        parsed.scheme != "http"
+        or parsed.hostname != "127.0.0.1"
+        or parsed.port is None
+        or parsed.username is not None
+    ):
         raise ValueError("Smoke requests must use a loopback port-forward")
+    headers = {"X-Demo-Fault": fault, "Accept": "application/json"}
+    if authorization is not None:
+        headers["Authorization"] = authorization
     request = Request(  # noqa: S310 - Loopback-only smoke requests.
-        url, headers={"X-Demo-Fault": fault, "Accept": "application/json"}
+        url, headers=headers
     )
     try:
         response = urlopen(request, timeout=5)  # noqa: S310
@@ -29,6 +38,32 @@ def get(url: str, fault: str = "none") -> tuple[int, Any, str]:
         response = error
     with response:
         return response.status, json.load(response), response.headers.get("X-Trace-ID", "")
+
+
+def grafana_checks() -> dict[str, str]:
+    """Use the generated credential only in memory and query the provisioned settings."""
+    secret = json.loads(
+        kubectl("-n", "platform-aiops", "get", "secret", "grafana-admin", "-o", "json")
+    )
+    password = base64.b64decode(secret["data"]["password"]).decode()
+    authorization = "Basic " + base64.b64encode(("demo-admin:" + password).encode()).decode()
+    base = "http://127.0.0.1:13000/api/datasources/uid/"
+    status, loki, _ = get(base + "loki", authorization=authorization)
+    fields = loki.get("jsonData", {}).get("derivedFields", [])
+    if status != 200 or not any(
+        field.get("datasourceUid") == "tempo" and field.get("url") == "${__value.raw}"
+        for field in fields
+    ):
+        raise RuntimeError("Grafana Loki trace link was not provisioned correctly")
+    status, tempo, _ = get(base + "tempo", authorization=authorization)
+    links = tempo.get("jsonData", {}).get("tracesToLogsV2", {})
+    if status != 200 or links.get("datasourceUid") != "loki" or not links.get("filterByTraceID"):
+        raise RuntimeError("Grafana Tempo log correlation was not provisioned correctly")
+    for uid in ("tempo", "loki"):
+        status, health, _ = get(base + uid + "/health", authorization=authorization)
+        if status != 200 or health.get("status") != "OK":
+            raise RuntimeError(f"Grafana {uid} data-source health failed")
+    return {"tempo": "OK", "loki": "OK", "trace_log_links": "OK"}
 
 
 def identifier(value: str, length: int) -> str:
@@ -103,6 +138,8 @@ def smoke() -> None:
     executable = shutil.which("kubectl")
     if executable is None:
         raise RuntimeError("kubectl is required")
+    for file in ("telemetry.json", "grafana.json"):
+        (STATE / file).unlink(missing_ok=True)
     with ExitStack() as stack:
         processes = []
         for service, mapping in [
@@ -160,13 +197,15 @@ def smoke() -> None:
                 raise RuntimeError(f"{fault}: expected {expected}, received {status}")
             if fault == "payment-delay" and elapsed < 0.7:
                 raise RuntimeError("Payment delay fault did not delay the request")
+            case = {"fault": fault, "status": status, "seconds": elapsed, "trace_id": trace_id}
             if fault in {"payment-error", "payment-delay"}:
-                evidence.append({"fault": fault, "seconds": elapsed, **wait_for_evidence(trace_id)})
+                case.update(wait_for_evidence(trace_id))
+            evidence.append(case)
+        grafana = grafana_checks()
         STATE.mkdir(parents=True, exist_ok=True)
         (STATE / "telemetry.json").write_text(json.dumps(evidence, indent=2) + "\n")
-        print(
-            "Verified five fault cases and retrieved three-service traces/logs for error and delay."
-        )
+        (STATE / "grafana.json").write_text(json.dumps(grafana, indent=2) + "\n")
+        print("Verified five fault cases, matching traces/logs, and Grafana data sources.")
 
 
 if __name__ == "__main__":

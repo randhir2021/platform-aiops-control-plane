@@ -1,10 +1,11 @@
 # TASK-02 validation record — 9 December 2026
 
-This records the initial local implementation and subsequent user-authorized
-runtime setup. Kubernetes acceptance is not complete.
+This records local implementation, user-authorized runtime setup and deployment,
+functional acceptance, and remediation of the reported application-image findings.
 The branch starts from merged main `5cfccb65733f298430fe327b0c9ec08ff4cd1839`.
-No Cloud implementation was resumed or transferred. No push, PR, merge, cloud
-resource creation, Kubernetes deployment, or subsequent roadmap task was performed.
+No Cloud implementation was resumed or transferred. Deployment was limited to the
+disposable local KinD cluster. No push, PR, merge, cloud resource creation, or
+subsequent roadmap task was performed.
 
 ## Initial environment and runtime prerequisite check
 
@@ -50,7 +51,7 @@ before applying them. No running image or Kubernetes admission result is claimed
 
 ## Test check
 
-`python scripts/check.py test` passed: **44 tests, 77% measured combined coverage**
+The final `make check` run passed: **53 tests, 78% measured combined coverage**
 (90% for the demo service module). Tests exercise actual loopback HTTP calls
 through gateway/order/payment, incoming W3C context, parent/child span linkage,
 trace/span-correlated JSON and SDK log records, all fault cases, the 750 ms delay,
@@ -107,52 +108,102 @@ These checks establish tool and image-build readiness. They do not measure
 Kubernetes startup or prove Collector/Tempo/Loki integration. No cloud resources,
 project Kubernetes workloads, push, PR, or merge was initiated during setup.
 
-## Application image security check
+## Application image security fix
 
-The additional cached-database Trivy image scan **failed** at the HIGH/CRITICAL
-threshold: **33 HIGH and 2 CRITICAL findings reported** (30 OS findings and 5
-Python findings). This is distinct from the passing filesystem/configuration
-security gate above. No scanner exceptions or severity reductions were added.
-Findings are untriaged, and scanner-reported severity is not a reachability verdict.
+The original image scan failed with **33 HIGH and 2 CRITICAL findings**: 30 from
+the Debian base and 5 from pip's vendored msgpack, setuptools, and urllib3. The
+application's own urllib3 pin was already 2.8.0; pip separately carried 2.7.0.
+The original report remains at `.cache/windows-setup/application-image-scan.json`
+as baseline evidence, not the current result.
 
-The full report is retained at the ignored local path
-`.cache/windows-setup/application-image-scan.json`. The scan covered the actual
-application image, including base-image content; backend images remain unscanned.
-The initial scan warned about third-party SBOM accuracy. Review the evidence and
-remediate or substantiate findings before declaring image security accepted.
+The corrected image uses a digest-pinned Python 3.13.18 Alpine base, exact patched
+BusyBox/OpenSSL/SQLite APK versions, and the unchanged application dependency
+pins. Pip and the separate `ensurepip` recovery wheel are physically removed
+after installation. Package databases are retained. No finding suppressions,
+`--ignore-unfixed`, or severity reductions were used.
 
-## Remaining live acceptance
+The exact deployed digest was scanned using the same cached Trivy database:
 
-The required Windows/Docker/Make prerequisites are installed and operational.
-Runtime installation is no longer the blocker. The existing no-deployment and
-publication hold remains in force; this setup did not start the project cluster.
+`docker.io/library/platform-aiops-demo@sha256:596764c614ed9bb41476e9c4834980bf018bcf19e5ce1767bc14425a54938ae5`
 
-Still unverified:
+Result: **zero HIGH/CRITICAL findings**, exit 0. Scanner ImageID, local Docker
+identity, and the deployed manifest digest matched. The database was updated on
+9 December 2026 at 01:22 UTC and downloaded at 05:28 UTC. This does not certify
+absence of vulnerabilities reported after that database snapshot.
 
-1. End-to-end `make up-local`, including backend configuration compatibility,
-   admission, readiness, resource sizing, and the imported application digest
-   reference. GNU Make `prepare-local` and `check` have now passed on Windows;
-   they do not replace the cluster startup test.
-2. Complete trace and log retrieval from real Tempo and Loki, tail retention of
-   error/slow traces, and Grafana data-source navigation/correlation.
-3. Measured startup under five minutes with CPU, memory, versions, image/cache
-   conditions, preparation time and total wall time recorded. No startup timings
-   have been invented. New nodes pull backend images during that interval.
-4. Actual repeated teardown/recreation, credential removal, and cleanup after a
-   real partial boot failure. Cleanup logic passed mocked-runtime unit tests.
-5. Triage/remediation of the application-image findings and scanning of the
-   pinned external backend images. The application-image scan has run and failed;
-   it must not be described as clean or skipped.
+The standard-mode verification included a non-root/read-only container control,
+absence of pip/ensurepip/setuptools/msgpack and bundled pip wheels, failed attempts
+to invoke pip or ensurepip, native Pydantic import, protobuf round-trip, TLS CA
+loading, SQLite 3.54.1, and normal/error service behavior. A fresh read-only source
+review found no concrete regression. It noted that concurrent external builds
+could replace the shared local tag; this task used one builder and verified the
+exact scanned/deployed identity. No multi-builder guarantee is claimed.
 
-Once cluster execution is authorized, run `make up-local`,
-`make smoke-local`, `make down-local` twice, then recreate once more and retain
-the generated evidence. Test a real boot failure and confirm only the owned
-cluster is removed. Retain actual startup/cache conditions and rerun all gates.
+Before/after scans, runtime control, review, and execution logs are retained in
+the target-bound Codex Security artifact collection under `artifacts/image-fix/`.
+`make security-image-local` reruns the fail-closed image gate. `prepare-local`
+and `up-local` enforce it before creating a cluster.
+
+## Live deployment and acceptance
+
+The user explicitly authorized local deployment and testing after runtime setup.
+All seven workloads became Ready with zero restarts. Inspection of admitted pods
+confirmed digest pins, UID 65532, read-only roots, dropped capabilities, no service
+account tokens, seccomp, no host networking/PID access, and CPU/memory bounds.
+
+Two integration defects were reproduced and corrected: KinD's imported tag needed
+an explicit digest alias for CRI, and Grafana provisioning needed an escaped dollar
+macro to retain the trace link. The first failed rollout timed out and automatically
+removed the cluster, kubeconfig, and ownership marker. Two successive `down-local`
+calls passed, followed by successful clean recreation. No shared Docker caches or
+unrelated clusters were pruned.
+
+Observed timings on Windows 11/WSL 2, Docker 29.10.1, 4 CPUs, 8 GiB configured RAM,
+KinD 0.31.0, Kubernetes 1.35.0, kubectl 1.35.12, and real GNU Make 4.4.1:
+
+| Run | Preparation | Startup through telemetry | Total wall time | Result |
+| --- | --- | --- | --- | --- |
+| Digest fix, before Grafana link fix | 2.518 s | 140.077 s | 143.462 s | Telemetry passed; link defect found separately |
+| Grafana link fix, Debian image | 3.828 s | 139.589 s | 143.915 s | Functional checks passed; image findings remained |
+| Security-patched Alpine image | 4.145 s | **142.133 s** | **146.887 s** | Image gate, telemetry, and Grafana checks passed |
+
+These starts used cached host node/base images and application build layers, with
+a fresh KinD node and backend registry pulls inside the startup interval. Upstream
+registry/proxy caches were not controlled. Runtime installation and initial cold
+downloads were not timed; a fully warm backend-node cache was not measured. Total
+wall time includes final environment metadata collection after telemetry.
+
+The patched run returned these real responses:
+
+| Fault | HTTP status | Observed latency |
+| --- | --- | --- |
+| none | 200 | 0.035 s |
+| payment-error | 503 | 0.011 s |
+| payment-delay | 200 | 0.796 s |
+| order-error | 503 | 0.012 s |
+| gateway-error | 503 | 0.007 s |
+
+Tempo and Loki returned all three services with matching trace/span IDs for the
+error and slow cases. At least five spans were required per retained trace.
+Grafana's authenticated Tempo/Loki health checks returned OK, and the provisioned
+trace/log links were checked through its API. `make smoke-local` passed again on
+the running patched stack; no smoke port-forward processes remained afterwards.
+
+Raw functional evidence is in `.cache/local/{startup,telemetry,grafana}.json` and
+the ignored `.cache/acceptance/` history. Security verification artifacts are in
+the managed collection described above. The stack is left running locally.
+
+## Limits and publication readiness
+
+The reported application-image findings are resolved and local functional gates
+passed. The external Collector/Loki/Tempo/Grafana and KinD node images were not
+vulnerability-audited in this application-image fix. Browser UI clicks were not
+automated; Grafana health and provisioned link behavior were checked by API.
 
 ## Publication queue
 
-Keep this checkpoint local and resume the same implementation chat. TASK-02 is
-not ready to be represented as fully accepted while live criteria remain open.
+Keep this checkpoint local. It is ready for the coordinator's review with the
+scope and limits above; no automatic publication or merge is authorized here.
 The daily coordinator owns publication at 09:00 Asia/Kolkata, at most one new PR
 per local calendar day and one open implementation PR at a time. A published PR
 must be at least 24 hours old before human merge eligibility. No later task starts

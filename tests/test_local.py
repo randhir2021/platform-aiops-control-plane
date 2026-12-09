@@ -31,6 +31,24 @@ def test_absent_runtime_stops_before_mutation(monkeypatch: pytest.MonkeyPatch) -
     runner.assert_not_called()
 
 
+def test_image_findings_stop_preparation_before_cluster_creation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    runner = Mock(return_value="")
+    monkeypatch.setattr(local, "run", runner)
+    gate = Mock(return_value=1)
+    monkeypatch.setattr(local.check, "run", gate)
+    with pytest.raises(RuntimeError, match="vulnerability gate"):
+        local.prepare()
+    gate.assert_called_once_with("image")
+    assert not any("create" in call.args[0] for call in runner.call_args_list)
+
+
+def test_dockerfile_base_matches_the_locked_schema_and_preparation_image() -> None:
+    base = manifests.image_lock()["python"].removeprefix("library/")
+    assert (manifests.ROOT / "Dockerfile").read_text().splitlines()[0] == "FROM " + base
+
+
 def test_down_refuses_unowned_cluster(state: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     runner = Mock(return_value=local.NAME)
     monkeypatch.setattr(local, "run", runner)
@@ -149,12 +167,42 @@ def test_timing_keeps_preparation_separate_and_enforces_the_limit(
 
 def test_import_uses_manifest_digest(monkeypatch: pytest.MonkeyPatch) -> None:
     digest = "sha256:" + "a" * 64
-    monkeypatch.setattr(
-        local, "run", Mock(return_value=f"{local.APP_TAG} media-type {digest} 1MiB")
-    )
+    runner = Mock(side_effect=[f"{local.APP_TAG} media-type {digest} 1MiB", "", "{}"])
+    monkeypatch.setattr(local, "run", runner)
     assert local.imported_image() == "docker.io/library/platform-aiops-demo@" + digest
+    image = "docker.io/library/platform-aiops-demo@" + digest
+    assert runner.call_args_list[1].args[0] == [
+        "docker",
+        "exec",
+        local.NAME + "-control-plane",
+        "ctr",
+        "-n",
+        "k8s.io",
+        "images",
+        "tag",
+        local.APP_TAG,
+        image,
+    ]
+    assert runner.call_args_list[2].args[0][-2:] == ["inspecti", image]
     monkeypatch.setattr(local, "run", Mock(return_value="unrelated-image type sha256:abc"))
     with pytest.raises(RuntimeError, match="not found"):
+        local.imported_image()
+
+
+def test_import_fails_if_cri_cannot_resolve_the_digest(monkeypatch: pytest.MonkeyPatch) -> None:
+    digest = "sha256:" + "a" * 64
+    monkeypatch.setattr(
+        local,
+        "run",
+        Mock(
+            side_effect=[
+                f"{local.APP_TAG} media-type {digest} 1MiB",
+                "",
+                subprocess.CalledProcessError(1, ["crictl", "inspecti"]),
+            ]
+        ),
+    )
+    with pytest.raises(subprocess.CalledProcessError):
         local.imported_image()
 
 

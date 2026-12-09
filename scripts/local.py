@@ -14,6 +14,7 @@ from typing import Any
 
 import yaml
 
+from scripts import check
 from scripts.manifests import ROOT, grafana_secret, image_lock, require_digest, resources
 
 NAME = "platform-aiops-task02"
@@ -37,7 +38,7 @@ def kubectl(*args: str, data: str | None = None) -> str:
 
 
 def preflight() -> None:
-    for tool in ("docker", "kind", "kubectl", "kubeconform"):
+    for tool in ("docker", "kind", "kubectl", "kubeconform", "trivy"):
         if shutil.which(tool) is None:
             raise RuntimeError(f"Required local tool unavailable: {tool}; see docs/local-stack.md")
     if run(["docker", "info", "--format", "{{.OSType}}"]) != "linux":
@@ -59,6 +60,8 @@ def prepare() -> None:
         except subprocess.CalledProcessError:
             run(["docker", "pull", "--platform", "linux/amd64", image])
     run(["docker", "build", "--platform", "linux/amd64", "--tag", APP_TAG, "."])
+    if check.run("image"):
+        raise RuntimeError("Application image failed the HIGH/CRITICAL vulnerability gate")
 
 
 def imported_image() -> str:
@@ -71,7 +74,22 @@ def imported_image() -> str:
         if len(fields) >= 3 and fields[0] == APP_TAG:
             image = APP_TAG.split(":")[0] + "@" + fields[2]
             require_digest(image)
-            # KinD imports with --digests, which registers this immutable reference.
+            # KinD can import only the tag; CRI needs the matching named digest alias too.
+            run(
+                [
+                    "docker",
+                    "exec",
+                    NAME + "-control-plane",
+                    "ctr",
+                    "-n",
+                    "k8s.io",
+                    "images",
+                    "tag",
+                    APP_TAG,
+                    image,
+                ]
+            )
+            run(["docker", "exec", NAME + "-control-plane", "crictl", "inspecti", image])
             return image
     raise RuntimeError("Imported application manifest digest was not found")
 
@@ -116,7 +134,7 @@ def up() -> None:
         )
     STATE.mkdir(parents=True, exist_ok=True)
     os.chmod(STATE, 0o700)
-    for file in ("startup.json", "telemetry.json", "failure.json"):
+    for file in ("startup.json", "telemetry.json", "grafana.json", "failure.json"):
         (STATE / file).unlink(missing_ok=True)
     prepare()
     prepared = time.monotonic()

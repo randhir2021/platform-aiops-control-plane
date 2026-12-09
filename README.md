@@ -2,7 +2,7 @@
 
 A local-first DevOps portfolio demonstrating policy-gated AI assistance, read-only
 incident triage, and reviewed GitOps delivery. **Current scope: TASK-02 local demo
-implementation; live KinD acceptance is pending.** Three instrumented sample
+implementation.** Three instrumented sample
 services and local observability configuration are included. Agents and RCA
 benchmark results are not implemented yet.
 
@@ -41,7 +41,8 @@ kubectl/KinD, and Docker Desktop. It restores PATH after each invocation.
 | `make security` | Gitleaks working tree/history, OPA tests, strict local Kubernetes schemas, Trivy HIGH/CRITICAL findings |
 | `make test` | pytest regression tests with coverage reporting |
 | `make check` | All three gates; stops on failure |
-| `make prepare-local` | Cache the pinned node/base images and build the demo image |
+| `make prepare-local` | Cache inputs, build the demo image, and fail on HIGH/CRITICAL image findings |
+| `make security-image-local` | Rescan the built application image using the offline database |
 | `make up-local` | Prepare, create KinD, validate/deploy, verify traces/logs, measure startup |
 | `make smoke-local` | Repeat synthetic traffic and retrieve correlated telemetry |
 | `make down-local` | Remove this checkout's demo cluster and credentials |
@@ -92,7 +93,7 @@ triage never receives secrets, exec, wildcard permissions, or write verbs.
 | Task | Deliverable | Status |
 | --- | --- | --- |
 | TASK-01 | Scaffold, ADR-001–004, security baseline, CI | Merged |
-| TASK-02 | KinD, instrumented gateway/order/payment, Grafana/Loki/Tempo | Local implementation; live acceptance pending |
+| TASK-02 | KinD, instrumented gateway/order/payment, Grafana/Loki/Tempo | Locally deployed and tested; reported app-image findings resolved |
 | TASK-03 | LLM gateway, budgets, cache, PII redaction, Ollama fallback | Planned |
 | TASK-04 | Read-only MCP, RBAC, bounded structured RCA | Planned |
 | TASK-05 | GitOps PR agent, canary policies, supply-chain verification | Planned |
