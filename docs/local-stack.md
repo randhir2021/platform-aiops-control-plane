@@ -12,8 +12,20 @@ in `images.lock.json`; tool checksums are in `scripts/tools.lock.json`.
 On Windows, Docker Desktop with a working Linux container backend or a separate
 Linux machine is required. WSL alone is not a Docker engine. This repository does
 not install Docker/WSL, enable virtualization, or change system security settings.
-GNU Make recipes are intended for a real Bash/Linux environment. Python lifecycle
-entry points also exist, but native Windows live integration remains unverified.
+GNU Make recipes need Bash. The PowerShell launcher selects GNU Make for Windows,
+Git Bash, the workspace Python 3.13 venv, and the repository's pinned tools:
+
+```powershell
+./scripts/local-windows.ps1 -Targets check
+./scripts/local-windows.ps1 -Targets prepare-local
+```
+
+Both commands passed on the configured Windows/WSL 2 host. `up-local`, actual
+Kubernetes telemetry, and teardown remain unverified; installing the runtime does
+not establish those acceptance results. The launcher restores PATH afterwards,
+so the system-wide kubectl remains available to other projects. Run its targets
+from PowerShell; do not dot-source it. See the current
+[validation record](task02-validation.md).
 
 ## Boot, verify, and clean up
 

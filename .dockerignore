@@ -3,3 +3,6 @@
 !src/
 !src/platform_aiops/
 !src/platform_aiops/*.py
+**/__pycache__/
+**/*.pyc
+**/*.egg-info/

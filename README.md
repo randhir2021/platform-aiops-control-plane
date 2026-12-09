@@ -28,6 +28,11 @@ On Windows, activate a Python 3.13 virtual environment, install
 `python scripts/bootstrap.py`. Without Make, use `python scripts/check.py lint`,
 `security`, and `test`.
 
+After local Docker/WSL and GNU Make setup, Windows PowerShell can use
+`./scripts/local-windows.ps1 -Targets check` or `-Targets prepare-local`. The
+launcher selects Git Bash, the workspace Python 3.13 venv, repository-pinned
+kubectl/KinD, and Docker Desktop. It restores PATH after each invocation.
+
 ## Commands
 
 | Command | Purpose |

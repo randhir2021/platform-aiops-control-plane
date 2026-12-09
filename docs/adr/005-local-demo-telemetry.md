@@ -5,9 +5,11 @@ Status: Accepted for implementation; runtime acceptance pending
 ## Context
 
 TASK-02 needs a reproducible service chain, realistic trace/log correlation, and
-bounded fault scenarios without a cloud account. The current Windows machine has
-no Docker engine, WSL installation, or GNU Make, so Kubernetes measurements cannot
-be performed here yet.
+bounded fault scenarios without a cloud account. The initial Windows environment
+had no Docker engine, WSL installation, or GNU Make. The user subsequently
+authorized their installation; runtime setup results are recorded in
+[the validation record](../task02-validation.md). Kubernetes acceptance is still
+pending and must be distinguished from successful tool installation.
 
 ## Decision
 
