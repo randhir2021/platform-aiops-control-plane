@@ -1,8 +1,10 @@
 # Platform AIOps Control Plane
 
 A local-first DevOps portfolio demonstrating policy-gated AI assistance, read-only
-incident triage, and reviewed GitOps delivery. **Current scope: TASK-01 foundation.**
-The application stack, agents, and benchmark results are not implemented yet.
+incident triage, and reviewed GitOps delivery. **Current scope: TASK-02 local demo
+implementation; live KinD acceptance is pending.** Three instrumented sample
+services and local observability configuration are included. Agents and RCA
+benchmark results are not implemented yet.
 
 ## Quick start
 
@@ -34,6 +36,17 @@ On Windows, activate a Python 3.13 virtual environment, install
 | `make security` | Gitleaks working tree/history, OPA tests, strict local Kubernetes schemas, Trivy HIGH/CRITICAL findings |
 | `make test` | pytest regression tests with coverage reporting |
 | `make check` | All three gates; stops on failure |
+| `make prepare-local` | Cache the pinned node/base images and build the demo image |
+| `make up-local` | Prepare, create KinD, validate/deploy, verify traces/logs, measure startup |
+| `make smoke-local` | Repeat synthetic traffic and retrieve correlated telemetry |
+| `make down-local` | Remove this checkout's demo cluster and credentials |
+
+The demo needs a running x86-64 Linux Docker engine, Bash, GNU Make, kubectl
+1.34–1.36, and the pinned KinD tool installed by bootstrap. Nothing creates cloud
+resources. Read the [local stack runbook](docs/local-stack.md) for fault flags,
+credentials, cleanup, timing boundaries, and Windows prerequisites. See the
+[actual TASK-02 validation record](docs/task02-validation.md) before treating
+integration or startup targets as achieved.
 
 Missing tools, scanner data, or schemas fail checks. No global coverage percentage
 is imposed yet; behavioral changes require meaningful positive and negative tests.
@@ -41,8 +54,10 @@ Schema validation does not replace Kubernetes admission or integration tests.
 
 ## Architecture
 
-The following diagram describes the **target architecture**. TASK-01 supplies only
-the namespace, policy specification, documentation, and validation pipeline.
+The following diagram describes the **target architecture**. TASK-01 supplies the
+policy specification and validation pipeline; TASK-02 adds the local demo described
+in [its architecture](docs/local-architecture.md). The AI and GitOps components
+below remain future work.
 
 ```mermaid
 C4Context
@@ -71,8 +86,8 @@ triage never receives secrets, exec, wildcard permissions, or write verbs.
 
 | Task | Deliverable | Status |
 | --- | --- | --- |
-| TASK-01 | Scaffold, ADR-001–004, security baseline, CI | Foundation PR |
-| TASK-02 | KinD, instrumented gateway/order/payment, Grafana/Loki/Tempo | Planned |
+| TASK-01 | Scaffold, ADR-001–004, security baseline, CI | Merged |
+| TASK-02 | KinD, instrumented gateway/order/payment, Grafana/Loki/Tempo | Local implementation; live acceptance pending |
 | TASK-03 | LLM gateway, budgets, cache, PII redaction, Ollama fallback | Planned |
 | TASK-04 | Read-only MCP, RBAC, bounded structured RCA | Planned |
 | TASK-05 | GitOps PR agent, canary policies, supply-chain verification | Planned |

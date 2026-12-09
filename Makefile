@@ -1,6 +1,6 @@
 PYTHON ?= python
 
-.PHONY: lint security test check bootstrap
+.PHONY: lint security test check bootstrap prepare-local up-local down-local smoke-local
 lint security test:
 	$(PYTHON) scripts/check.py $@
 
@@ -8,3 +8,15 @@ check: lint security test
 
 bootstrap:
 	bash scripts/bootstrap.sh
+
+prepare-local:
+	PYTHON="$(PYTHON)" bash scripts/local.sh prepare
+
+up-local:
+	PYTHON="$(PYTHON)" bash scripts/local.sh up
+
+down-local:
+	PYTHON="$(PYTHON)" bash scripts/local.sh down
+
+smoke-local:
+	$(PYTHON) -m scripts.smoke
