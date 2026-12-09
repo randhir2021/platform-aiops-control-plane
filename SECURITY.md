@@ -22,3 +22,15 @@ channel to arrange disclosure. Do not publish exploit details or credentials in 
 
 Scanner data is fetched during bootstrap and reused offline during checks. Refresh
 the environment regularly; cached data cannot detect vulnerabilities published later.
+
+## TASK-03 LLM boundary
+
+Use synthetic prompts only. Pattern redaction is incomplete and does not establish
+anonymity. Trusted host callers own tenant authentication and immutable provider
+configuration; never derive those from prompts or model output. Remote transmission
+requires explicit tenant opt-in, TLS verification, a pinned connection IP and an
+injected credential. Only numeric loopback HTTP is allowed for Ollama. The library
+does not execute model text or provide tools. Escape returned text when rendering.
+Budgets and cache are bounded per instance, in memory, and reset on restart; they
+are not account spending limits. Read [the actual guarantees and limitations](docs/llm-gateway.md)
+before integrating the API. TASK-04 authorization and tools remain unimplemented.

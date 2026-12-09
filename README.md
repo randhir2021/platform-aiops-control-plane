@@ -1,9 +1,9 @@
 # Platform AIOps Control Plane
 
 A local-first DevOps portfolio demonstrating policy-gated AI assistance, read-only
-incident triage, and reviewed GitOps delivery. **Current scope: TASK-02 local demo
-implementation.** Three instrumented sample
-services and local observability configuration are included. Agents and RCA
+incident triage, and reviewed GitOps delivery. **Current scope: TASK-03 local LLM
+gateway implementation, pending publication.** Three instrumented sample
+services, local observability and a bounded host-side LLM library are included. Agents and RCA
 benchmark results are not implemented yet.
 
 ## Quick start
@@ -46,6 +46,7 @@ kubectl/KinD, and Docker Desktop. It restores PATH after each invocation.
 | `make up-local` | Prepare, create KinD, validate/deploy, verify traces/logs, measure startup |
 | `make smoke-local` | Repeat synthetic traffic and retrieve correlated telemetry |
 | `make down-local` | Remove this checkout's demo cluster and credentials |
+| `make llm-smoke` | Explicit real loopback Ollama fallback/cache/budget acceptance |
 
 The demo needs a running x86-64 Linux Docker engine, Bash, GNU Make, kubectl
 1.34–1.36, and the pinned KinD tool installed by bootstrap. Nothing creates cloud
@@ -60,10 +61,15 @@ Schema validation does not replace Kubernetes admission or integration tests.
 
 ## Architecture
 
+See [LLM gateway architecture and usage](docs/llm-gateway.md) and its
+[actual TASK-03 validation](docs/task03-validation.md). Only synthetic data is
+supported; redaction is pattern-based, budgets are per-instance work units, and
+remote generation is denied without explicit trusted configuration.
+
 The following diagram describes the **target architecture**. TASK-01 supplies the
 policy specification and validation pipeline; TASK-02 adds the local demo described
-in [its architecture](docs/local-architecture.md). The AI and GitOps components
-below remain future work.
+in [its architecture](docs/local-architecture.md). TASK-03 adds the isolated LLM
+library; agent/tool integration and GitOps components below remain future work.
 
 ```mermaid
 C4Context
@@ -94,7 +100,7 @@ triage never receives secrets, exec, wildcard permissions, or write verbs.
 | --- | --- | --- |
 | TASK-01 | Scaffold, ADR-001–004, security baseline, CI | Merged |
 | TASK-02 | KinD, instrumented gateway/order/payment, Grafana/Loki/Tempo | Locally deployed and tested; reported app-image findings resolved |
-| TASK-03 | LLM gateway, budgets, cache, PII redaction, Ollama fallback | Planned |
+| TASK-03 | LLM gateway, budgets, cache, PII redaction, Ollama fallback | Implemented and validated locally; publication held |
 | TASK-04 | Read-only MCP, RBAC, bounded structured RCA | Planned |
 | TASK-05 | GitOps PR agent, canary policies, supply-chain verification | Planned |
 | TASK-06 | Five fault scenarios, measured RCA/MTTR/token scorecard | Planned |
