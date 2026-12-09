@@ -1,0 +1,13 @@
+repos:
+  - repo: local
+    hooks:
+      - id: lint
+        name: Repository lint and strict typing
+        entry: python scripts/check.py lint
+        language: system
+        pass_filenames: false
+      - id: security
+        name: Offline security gates
+        entry: python scripts/check.py security
+        language: system
+        pass_filenames: false

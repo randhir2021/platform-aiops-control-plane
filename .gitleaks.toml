@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated tools, caches, virtual environments, and Git internals"
+paths = ['''(^|[/\\])(\.venv|\.tools|\.cache|\.git)([/\\]|$)''']

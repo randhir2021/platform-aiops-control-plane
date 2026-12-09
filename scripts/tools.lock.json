@@ -1,0 +1,14 @@
+{
+  "linux": {
+    "kubeconform": ["https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz", "9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883"],
+    "opa": ["https://github.com/open-policy-agent/opa/releases/download/v1.23.0/opa_linux_amd64_static", "5a3fe2aee94c370a5cdf59acca2101e2a48ae17d2cf911d45f0af6cdd3fe4e6a"],
+    "gitleaks": ["https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz", "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"],
+    "trivy": ["https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz", "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"]
+  },
+  "windows": {
+    "kubeconform": ["https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-windows-amd64.zip", "e3f56102bcf4f50b034a567e2482a1c5330799983ddd655952310211aef73d93"],
+    "opa": ["https://github.com/open-policy-agent/opa/releases/download/v1.23.0/opa_windows_amd64.exe", "ceac79fc9f9ee73a27429e8f291f8841d6638768db2e93be2bab277f5fdfaf1c"],
+    "gitleaks": ["https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip", "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e"],
+    "trivy": ["https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_windows-64bit.zip", "a9edb7f1fa8cc1617368dc9012a949448f37e0649f3995028bf15d0915115ceb"]
+  }
+}
