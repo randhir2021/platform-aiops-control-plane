@@ -22,6 +22,15 @@ def commands(gate: str) -> list[list[str]]:
                 [python, "-m", "ruff", "format", "--check", "."],
                 [python, "-m", "mypy"],
                 [python, "-m", "yamllint", "."],
+                [
+                    python,
+                    "-m",
+                    "yamllint",
+                    *[
+                        str(path.relative_to(ROOT))
+                        for path in sorted((ROOT / "deploy/local").glob("*.conf"))
+                    ],
+                ],
                 ["opa", "fmt", "--fail", "--list", "policies/"],
             ]
         case "security":
@@ -29,6 +38,7 @@ def commands(gate: str) -> list[list[str]]:
                 ["gitleaks", "dir", "--redact", "--no-banner", "."],
                 ["gitleaks", "git", "--redact", "--no-banner", "--log-opts=--all", "."],
                 ["opa", "test", "policies/", "--verbose"],
+                [python, "-m", "scripts.manifests", "--schema-fixture"],
                 [
                     "kubeconform",
                     "-strict",
@@ -38,6 +48,18 @@ def commands(gate: str) -> list[list[str]]:
                     "-schema-location",
                     "schemas/{{.ResourceKind}}{{.KindSuffix}}.json",
                     "deploy/",
+                    ".cache/local-stack.yaml",
+                ],
+                [
+                    "trivy",
+                    "config",
+                    "--severity",
+                    "HIGH,CRITICAL",
+                    "--exit-code",
+                    "1",
+                    "--skip-check-update",
+                    "--skip-version-check",
+                    ".cache/local-stack.yaml",
                 ],
                 [
                     "trivy",
@@ -62,6 +84,27 @@ def commands(gate: str) -> list[list[str]]:
             ]
         case "test":
             return [[python, "-m", "pytest", "--cov", "--cov-report=term-missing"]]
+        case "image":
+            return [
+                [
+                    "trivy",
+                    "image",
+                    "--image-src",
+                    "docker",
+                    "--scanners",
+                    "vuln",
+                    "--severity",
+                    "HIGH,CRITICAL",
+                    "--exit-code",
+                    "1",
+                    "--offline-scan",
+                    "--skip-db-update",
+                    "--skip-java-db-update",
+                    "--skip-version-check",
+                    "--skip-check-update",
+                    "platform-aiops-demo:task02",
+                ]
+            ]
         case _:
             raise ValueError(f"Unknown gate: {gate}")
 
@@ -88,5 +131,5 @@ def run(gate: str) -> int:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("gate", choices=("lint", "security", "test"))
+    parser.add_argument("gate", choices=("lint", "security", "test", "image"))
     raise SystemExit(run(parser.parse_args().gate))

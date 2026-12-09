@@ -7,7 +7,12 @@ name = "platform-aiops-control-plane"
 version = "0.1.0"
 description = "Local-first, policy-gated DevOps and AIOps reference platform"
 requires-python = ">=3.13"
-dependencies = ["pydantic==2.14.4", "structlog==26.1.0"]
+dependencies = [
+    "pydantic==2.14.4",
+    "structlog==26.1.0",
+    "opentelemetry-sdk==1.46.1",
+    "opentelemetry-exporter-otlp-proto-http==1.46.1",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -33,7 +38,7 @@ pythonpath = [".", "src"]
 addopts = "--strict-markers --strict-config"
 
 [tool.coverage.run]
-source = ["scripts"]
+source = ["scripts", "platform_aiops"]
 omit = ["scripts/bootstrap.py"]
 
 [tool.coverage.report]
