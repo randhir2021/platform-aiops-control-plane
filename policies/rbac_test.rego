@@ -30,3 +30,20 @@ test_deny_other_namespace if {
 test_deny_missing_input if {
 	not allow with input as {}
 }
+
+test_deny_watch_and_log_list if {
+	not allow with input as {"verb": "watch", "resource": "pods", "namespace": "platform-aiops"}
+	not allow with input as {"verb": "list", "resource": "pods/log", "namespace": "platform-aiops"}
+}
+
+test_deny_connect_paths if {
+	every resource in {"pods/exec", "pods/attach", "pods/proxy", "pods/portforward", "services/proxy"} {
+		not allow with input as {"verb": "get", "resource": resource, "namespace": "platform-aiops"}
+	}
+}
+
+test_deny_every_write if {
+	every verb in {"create", "update", "patch", "delete", "deletecollection", "bind", "escalate", "impersonate"} {
+		not allow with input as {"verb": verb, "resource": "pods", "namespace": "platform-aiops"}
+	}
+}

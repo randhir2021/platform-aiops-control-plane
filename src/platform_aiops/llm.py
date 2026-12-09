@@ -121,8 +121,37 @@ class Policy(FrozenModel):
 
 class Prompt(FrozenModel):
     text: str = Field(min_length=1, max_length=8192)
+    response_format: Literal["text", "json"] = "text"
+    response_schema: str | None = Field(default=None, max_length=4096)
     max_output_tokens: int = Field(default=128, ge=1, le=1024)
     purpose: Literal["synthetic-demo"] = "synthetic-demo"
+
+    @model_validator(mode="after")
+    def check_schema(self) -> Prompt:
+        if self.response_schema is not None:
+            if self.response_format != "json":
+                raise ValueError("schema requires JSON mode")
+            try:
+                schema = json.loads(self.response_schema)
+            except RecursionError:
+                raise ValueError("schema too deep") from None
+            if not isinstance(schema, dict) or schema.get("type") != "object":
+                raise ValueError("object schema required")
+
+            def check(value: object, depth: int) -> None:
+                if depth > 12:
+                    raise ValueError("schema too deep")
+                if isinstance(value, dict):
+                    if any(str(key).startswith("$") for key in value):
+                        raise ValueError("schema references are not supported")
+                    for item in value.values():
+                        check(item, depth + 1)
+                elif isinstance(value, list):
+                    for item in value:
+                        check(item, depth + 1)
+
+            check(schema, 0)
+        return self
 
 
 class Completion(FrozenModel):
@@ -285,6 +314,24 @@ def invoke(provider: Provider, prompt: Prompt) -> str:
             "stream": False,
             "temperature": 0,
         }
+    if prompt.response_format == "json":
+        if provider.kind == "ollama":
+            body["format"] = (
+                json.loads(prompt.response_schema) if prompt.response_schema else "json"
+            )
+        else:
+            body["response_format"] = (
+                {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "response",
+                        "strict": True,
+                        "schema": json.loads(prompt.response_schema),
+                    },
+                }
+                if prompt.response_schema
+                else {"type": "json_object"}
+            )
 
     async def bounded() -> bytes:
         async with asyncio.timeout(provider.timeout_seconds):
@@ -342,9 +389,16 @@ class Gateway:
                 raise GatewayError("denied")
             try:
                 safe = Prompt(
-                    text=self._redact(prompt.text), max_output_tokens=prompt.max_output_tokens
+                    text=self._redact(prompt.text),
+                    max_output_tokens=prompt.max_output_tokens,
+                    response_format=prompt.response_format,
+                    response_schema=self._redact(prompt.response_schema)
+                    if prompt.response_schema
+                    else None,
                 )
                 safe.text.encode("utf-8")
+                if safe.response_schema is not None:
+                    safe.response_schema.encode("utf-8")
             except (ValidationError, UnicodeError):
                 raise GatewayError("invalid") from None
             key = hashlib.sha256(json.dumps([tenant, safe.model_dump()]).encode()).hexdigest()
@@ -354,7 +408,11 @@ class Gateway:
             if key in self._cache:
                 self._cache.move_to_end(key)
                 return self._cache[key][1].model_copy(update={"cached": True})
-            units = len(safe.text.encode("utf-8")) + safe.max_output_tokens
+            units = (
+                len(safe.text.encode("utf-8"))
+                + len((safe.response_schema or "").encode("utf-8"))
+                + safe.max_output_tokens
+            )
             for provider in providers:
                 usage = self._usage[tenant]
                 if (

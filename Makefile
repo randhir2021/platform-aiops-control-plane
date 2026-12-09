@@ -1,6 +1,6 @@
 PYTHON ?= python
 
-.PHONY: lint security test check bootstrap prepare-local up-local down-local smoke-local security-image-local llm-smoke
+.PHONY: lint security test check bootstrap prepare-local up-local down-local smoke-local security-image-local llm-smoke rca-smoke
 lint security test:
 	$(PYTHON) scripts/check.py $@
 
@@ -26,3 +26,6 @@ security-image-local:
 
 llm-smoke:
 	$(PYTHON) -m scripts.llm_smoke
+
+rca-smoke:
+	$(PYTHON) -m scripts.rca_smoke
