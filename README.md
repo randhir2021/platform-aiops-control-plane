@@ -45,17 +45,19 @@ The following diagram describes the **target architecture**. TASK-01 supplies on
 the namespace, policy specification, documentation, and validation pipeline.
 
 ```mermaid
-flowchart LR
-    User[Operator] --> Platform[Platform AIOps Control Plane]
-    Platform --> Observe[Read-only MCP / telemetry adapters]
-    Observe --> Sandbox[KinD: gateway, order, payment]
-    Platform --> AI[Policy-gated LLM gateway]
-    AI --> OPA[OPA: quotas and authorization]
-    Platform --> PR[GitOps pull request]
-    Human[Human reviewer] --> PR
-    PR --> Git[Protected Git repository]
-    Git --> CD[Argo CD / Rollouts]
-    CD --> Sandbox
+C4Context
+    title Platform AIOps Control Plane - Target System Context
+    Person(operator, "Operator", "Requests triage and reviews GitOps proposals")
+    System(platform, "AIOps Control Plane", "Policy-gated LLM gateway and bounded agents")
+    System_Ext(sandbox, "KinD Sandbox", "Sample services, telemetry, and read-only MCP tools")
+    System_Ext(github, "GitHub", "Protected main, reviewed pull requests, CI")
+    System_Ext(gitops, "Argo CD and Rollouts", "Reconcile approved Git state")
+    Rel(operator, platform, "Requests evidence-based triage")
+    Rel(platform, sandbox, "Reads scoped telemetry and events")
+    Rel(platform, github, "Proposes changes through pull requests")
+    Rel(operator, github, "Reviews and approves changes")
+    Rel(gitops, github, "Reads approved desired state")
+    Rel(gitops, sandbox, "Reconciles workloads")
 ```
 
 The agent cannot bypass the PR boundary. Logs and model output are untrusted;

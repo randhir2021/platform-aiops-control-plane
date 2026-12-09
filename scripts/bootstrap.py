@@ -11,6 +11,7 @@ import subprocess
 import tarfile
 import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,6 +49,30 @@ def binary_contents(data: bytes, url: str, name: str) -> bytes:
     return data
 
 
+def install_tool(entry: tuple[str, list[str]]) -> None:
+    """Cache verified archives and install one executable at a fixed path."""
+    tool, (url, digest) = entry
+    name = tool + (".exe" if platform.system() == "Windows" else "")
+    destination = BIN / name
+    if not url.endswith((".zip", ".tar.gz")) and destination.exists():
+        if hashlib.sha256(destination.read_bytes()).hexdigest() == digest:
+            print(f"Verified existing {tool}", flush=True)
+            return
+    cache = ROOT / ".tools" / "downloads" / digest
+    if cache.exists():
+        data = cache.read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f"Cached archive checksum mismatch: {tool}")
+    else:
+        print(f"Downloading {tool}", flush=True)
+        data = verified_download(url, digest)
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_bytes(data)
+    destination.write_bytes(binary_contents(data, url, name))
+    destination.chmod(0o755)
+    print(f"Installed and verified {tool}", flush=True)
+
+
 def main() -> None:
     """Install tools, then cache vulnerability and misconfiguration data online."""
     system = platform.system().lower()
@@ -57,20 +82,14 @@ def main() -> None:
         (ROOT / "scripts" / "tools.lock.json").read_text()
     )
     BIN.mkdir(parents=True, exist_ok=True)
-    for tool, (url, digest) in manifest[system].items():
-        name = tool + (".exe" if system == "windows" else "")
-        destination = BIN / name
-        print(f"Installing {tool}", flush=True)
-        data = verified_download(url, digest)
-        destination.write_bytes(binary_contents(data, url, name))
-        destination.chmod(0o755)
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        list(executor.map(install_tool, manifest[system].items()))
     env = os.environ.copy()
     env["TRIVY_CACHE_DIR"] = str(ROOT / ".cache" / "trivy")
     trivy = str(BIN / ("trivy.exe" if system == "windows" else "trivy"))
     subprocess.run([trivy, "image", "--download-db-only"], env=env, check=True)  # noqa: S603
-    subprocess.run(  # noqa: S603
-        [trivy, "config", "--download-checks-bundle-only"], env=env, check=True
-    )
+    # A configuration scan prepares the checks bundle; findings are enforced by the gate.
+    subprocess.run([trivy, "config", str(ROOT / "deploy")], env=env, check=True)  # noqa: S603
     print("Validators and offline scanner data ready.")
 
 

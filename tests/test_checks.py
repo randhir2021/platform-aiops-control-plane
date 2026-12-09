@@ -3,6 +3,7 @@
 import hashlib
 import io
 import subprocess
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
@@ -56,3 +57,12 @@ def test_bootstrap_accepts_verified_binary(monkeypatch: pytest.MonkeyPatch) -> N
         )
         == data
     )
+
+
+def test_bootstrap_rejects_modified_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(bootstrap, "ROOT", tmp_path)
+    cache = tmp_path / ".tools" / "downloads" / ("0" * 64)
+    cache.parent.mkdir(parents=True)
+    cache.write_bytes(b"modified cache")
+    with pytest.raises(ValueError, match="Cached archive checksum mismatch"):
+        bootstrap.install_tool(("kubeconform", ["https://github.com/vendor/tool.zip", "0" * 64]))

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -21,7 +22,7 @@ def commands(gate: str) -> list[list[str]]:
                 [python, "-m", "ruff", "format", "--check", "."],
                 [python, "-m", "mypy"],
                 [python, "-m", "yamllint", "."],
-                ["opa", "fmt", "--fail", "policies/"],
+                ["opa", "fmt", "--fail", "--list", "policies/"],
             ]
         case "security":
             return [
@@ -49,6 +50,8 @@ def commands(gate: str) -> list[list[str]]:
                     "1",
                     "--offline-scan",
                     "--skip-db-update",
+                    "--skip-java-db-update",
+                    "--skip-version-check",
                     "--skip-check-update",
                     "--skip-dirs",
                     ".venv,.tools,.git,.cache",
@@ -67,6 +70,8 @@ def run(gate: str) -> int:
     env["PATH"] = str(ROOT / ".tools" / "bin") + os.pathsep + env.get("PATH", "")
     env["TRIVY_CACHE_DIR"] = str(ROOT / ".cache" / "trivy")
     for command in commands(gate):
+        # Windows CreateProcess does not resolve executables against the child PATH.
+        command[0] = shutil.which(command[0], path=env["PATH"]) or command[0]
         print("+ " + " ".join(command), flush=True)
         try:
             result = subprocess.run(command, cwd=ROOT, env=env, check=False)  # noqa: S603
