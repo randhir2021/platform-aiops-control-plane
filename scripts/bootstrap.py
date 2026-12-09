@@ -86,6 +86,7 @@ def main() -> None:
         list(executor.map(install_tool, manifest[system].items()))
     env = os.environ.copy()
     env["TRIVY_CACHE_DIR"] = str(ROOT / ".cache" / "trivy")
+    env["TRIVY_DISABLE_TELEMETRY"] = "true"
     trivy = str(BIN / ("trivy.exe" if system == "windows" else "trivy"))
     subprocess.run([trivy, "image", "--download-db-only"], env=env, check=True)  # noqa: S603
     # A configuration scan prepares the checks bundle; findings are enforced by the gate.

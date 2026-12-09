@@ -44,6 +44,8 @@ def commands(gate: str) -> list[list[str]]:
                     "fs",
                     "--scanners",
                     "vuln,misconfig",
+                    "--file-patterns",
+                    r"pip:requirements-dev\.txt$",
                     "--severity",
                     "HIGH,CRITICAL",
                     "--exit-code",
@@ -69,6 +71,7 @@ def run(gate: str) -> int:
     env = os.environ.copy()
     env["PATH"] = str(ROOT / ".tools" / "bin") + os.pathsep + env.get("PATH", "")
     env["TRIVY_CACHE_DIR"] = str(ROOT / ".cache" / "trivy")
+    env["TRIVY_DISABLE_TELEMETRY"] = "true"
     for command in commands(gate):
         # Windows CreateProcess does not resolve executables against the child PATH.
         command[0] = shutil.which(command[0], path=env["PATH"]) or command[0]
