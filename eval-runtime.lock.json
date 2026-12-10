@@ -1,0 +1,5 @@
+{
+  "image": "docker.io/library/platform-aiops-demo@sha256:913b62b28867bcdeb9ed36136080582734712e427e2d8ffee01facf598f23196",
+  "model": "qwen2.5:3b",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+}

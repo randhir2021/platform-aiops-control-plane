@@ -1,6 +1,6 @@
 # Offline Kubernetes schemas
 
-The Namespace, ConfigMap, Secret, Service, Deployment, ServiceAccount, Role, and
+The Pod, Namespace, ConfigMap, Secret, Service, Deployment, ServiceAccount, Role, and
 RoleBinding schemas are the strict
 standalone schemas for Kubernetes
 1.35.0, from [yannh/kubernetes-json-schema](https://github.com/yannh/kubernetes-json-schema),
@@ -19,3 +19,7 @@ upstream free-form maps remain maps. Kubernetes ObjectMeta comes from the existi
 strict 1.35.0 schema. Normal security gates use only checked-in schemas, with no
 remote fallback. Regression tests prove unknown spec fields fail every new kind.
 The source projects' license texts are retained in `licenses/`.
+
+TASK-06 adds `pod-v1.json` from that same immutable upstream commit. SHA-256:
+`ab3eec94c85e6b166a62312ddb919fb747a53d1f5701a77befb17419361b52b0`.
+All six evaluation Pod variants are validated offline with strict schemas.

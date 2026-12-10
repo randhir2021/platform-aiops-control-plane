@@ -2,7 +2,7 @@
 
 Branch: `feat/05-ai-deployment-agent`, based on TASK-04's merged main
 `605009f7cc89f2ee7b25192216f2bf14db708728`. Requirements were read from
-[Codex Scheduled Tasks, row 13](https://docs.google.com/spreadsheets/d/1cCisPuQwXd0hqfTKDVqRvXLuq8keemS70qoSTPKTWfw/edit?gid=1#gid=1).
+Codex Scheduled Tasks, row 13 (private planning source; URL omitted from public documentation).
 All dates/times here use Asia/Kolkata. Work uses the existing Python 3.13 workspace
 venv, GNU Make/Git Bash launcher, Docker Desktop Linux engine, repository native
 tools/cache, and preserved `kind-platform-aiops-task02` cluster.
@@ -174,3 +174,9 @@ above remains a historical record, not the current release instruction. Actual P
 CI and merge outcomes are available in GitHub. This authorization does not change
 repository protection, enable auto-merge/automations, authorize cloud deployment,
 or start TASK-06. Deployment-agent release-intent PR acceptance remains fixture-only.
+
+Publication subsequently completed as [PR #6](https://github.com/randhir2021/platform-aiops-control-plane/pull/6),
+with passing GitHub CI and GitGuardian, then normal squash merge to
+`dc436edc7258c7560a1d4164400c6dea9cf9196e`. Local main was synchronized cleanly.
+The user then explicitly instructed TASK-06 to start. TASK-05's release exception
+is consumed and does not publish, merge or waive acceptance for TASK-06.

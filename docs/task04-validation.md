@@ -6,7 +6,8 @@ existing local checkout. No push, TASK-04 PR, cloud deployment, protection chang
 paid-model request or automation change was performed during that validation.
 Publication was held at the time of this record. TASK-04 subsequently passed release
 checks and was squash-merged as PR #5 at `605009f` under the user's one-time exception.
-That exception is consumed; TASK-05 requires separate publication authorization.
+That exception is consumed. TASK-05 later received its own authorization and merged
+as PR #6 at `dc436ed`; TASK-06 has a separate local-only publication hold.
 
 ## Repository gates
 

@@ -1,0 +1,26 @@
+{
+  "run_id": "2fc22db0639b41aeada9cfee5b441dca",
+  "started_utc": "2026-12-10T07:19:00.265265+00:00",
+  "repetitions": 2,
+  "source_head": "dc436edc7258c7560a1d4164400c6dea9cf9196e",
+  "dirty": true,
+  "code_sha256": {
+    "scripts\\eval_local.py": "b2f14d85bb8b80f618b0acf20c5a0fedea283693cb741f8b3ad3d24ecfa3debd",
+    "src\\platform_aiops\\__init__.py": "ea6aa53d6a6e43b7f0f2cfa640d701d8ab2557107d2a057be55f4fe50322cf62",
+    "src\\platform_aiops\\canary.py": "d2c041c2546951f03ee08029a84a0d34a2631f825babdddeb4885f9d0e6ad8df",
+    "src\\platform_aiops\\canary_demo.py": "a9da21a3bb953e9e28012be13c69d2bb5a2b64b3351dbe4822ba7b1f64632fff",
+    "src\\platform_aiops\\demo.py": "d10c17143cf4d34941b80447074e9645001d67f9b42349ead343e77bba896a27",
+    "src\\platform_aiops\\deployment.py": "28ff1336367f4849ae71af43bba1e4c2e3554742ed3fd25b0cf2202a1ca4af23",
+    "src\\platform_aiops\\eval_demo.py": "7a2c8086ad94b7b423be26da6e5f9fd787fb600058b7e486cec17dc2895f70cc",
+    "src\\platform_aiops\\evaluation.py": "99c7559f7b379aec550b38bc44cd3b7950c38fcd86d1394a4f5d128688eaecf0",
+    "src\\platform_aiops\\llm.py": "196d71e6c675b9b8302c3cb394eae07c872c69c0b8ef9e70967eb7f1d2ded6a2",
+    "src\\platform_aiops\\mcp.py": "583928ccfa00e295896430b8969d66761c366da46b7283de598b44c36c765d09",
+    "src\\platform_aiops\\preflight.py": "d581278eeb07d8974486df75d3a61744db82b58d611872aca363d4a2396e623c",
+    "src\\platform_aiops\\rca.py": "7e73601c9e1b3762d3a491c191d92d6150cb0db17667c5a45801aa952ee96436",
+    "src\\platform_aiops\\triage.py": "42af6b2367593b283bebe51f627512aef3d0978dd274c95f612f1816d6c57a95"
+  },
+  "image": "docker.io/library/platform-aiops-demo@sha256:a8908e7b9014c19c309764789df22f0ba740cc6b0706da6f70f078bcb4748eb1",
+  "model": "qwen2.5:0.5b",
+  "model_digest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+  "preserved": true
+}

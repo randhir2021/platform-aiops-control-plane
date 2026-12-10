@@ -1,0 +1,72 @@
+[
+  {
+    "case": "oom_killed",
+    "correct": true,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "oom_killed",
+      "evidence_ids": [
+        "e1"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  },
+  {
+    "case": "bad_image",
+    "correct": false,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "oom_killed",
+      "evidence_ids": [
+        "e1",
+        "e2"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  },
+  {
+    "case": "db_pool_exhaustion",
+    "correct": false,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "oom_killed",
+      "evidence_ids": [
+        "e1",
+        "e3"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  },
+  {
+    "case": "latency_spike",
+    "correct": false,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "oom_killed",
+      "evidence_ids": [
+        "e1",
+        "e2",
+        "e3"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  },
+  {
+    "case": "dns_block",
+    "correct": false,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "oom_killed",
+      "evidence_ids": [
+        "e1",
+        "e3"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  }
+]

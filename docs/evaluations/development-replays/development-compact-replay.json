@@ -1,0 +1,27 @@
+[
+  {
+    "case": "oom_killed",
+    "correct": false,
+    "raw": "{\n  \"hypothesis\": \"oom_killed\",\n  \"evidence_ids\": \"e1\",\n  \"uncertainty\": \"insufficient_evidence\",\n  \"outcome\": \"oom_killed\",\n  \"cause\": \"oom_killed\"\n}"
+  },
+  {
+    "case": "bad_image",
+    "correct": false,
+    "raw": "{\n  \"hypothesis\": \"oom_killed\",\n  \"evidence_ids\": [\"eval-a4dde6552d830.18efd361bf96af5a\"],\n  \"uncertainty\": \"Insufficient evidence\",\n  \"outcome\": \"oom_killed\",\n  \"cause\": \"oom_killed\"\n}"
+  },
+  {
+    "case": "db_pool_exhaustion",
+    "correct": false,
+    "raw": "{\n  \"hypothesis\": \"oom_killed\",\n  \"evidence_ids\": \"e1\",\n  \"uncertainty\": \"Insufficient evidence\",\n  \"outcome\": \"oom_killed\",\n  \"cause\": \"oom_killed\"\n}"
+  },
+  {
+    "case": "latency_spike",
+    "correct": false,
+    "raw": "{\n  \"hypothesis\": \"oom_killed\",\n  \"evidence_ids\": [\"eval-a0911528acf58.18efd370979831e5\", \"eval-a0911528acf58.18efd370b7272998\", \"eval-a0911528acf58.18efd370b8a44796\", \"eval-a0911528acf58.18efd370c3d6432b\"],\n  \"uncertainty\": \"Insufficient evidence\",\n  \"outcome\": \"oom_killed\",\n  \"cause\": \"oom_killed\"\n}"
+  },
+  {
+    "case": "dns_block",
+    "correct": false,
+    "raw": "{\n  \"hypothesis\": \"oom_killed\",\n  \"evidence_ids\": [\"eval-afc903ddeb6ee\"],\n  \"uncertainty\": \"Insufficient evidence\",\n  \"outcome\": \"oom_killed\",\n  \"cause\": \"oom_killed\"\n}"
+  }
+]

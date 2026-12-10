@@ -159,3 +159,12 @@ These checks bound input; they do not implement a general JSON Schema compiler.
 Only local Ollama schema-constrained inference was exercised. Remote structured
 output compatibility remains unverified. The RCA caller separately validates
 the returned JSON and citations; JSON mode is not proof of correct structure or cause.
+
+TASK-06 adds optional `Completion.prompt_tokens` and `output_tokens` from Ollama's
+actual `prompt_eval_count` and `eval_count`. These strict nonnegative integers are
+not budget work units. Missing provider metrics stay `None`; the OpenAI adapter
+currently leaves them unknown. A cache hit returns `cached=True` and `None` token
+counts because no new inference occurred. The internal `invoke` adapter now
+returns a Completion carrying text and usage; Gateway still revalidates/redacts
+its text and metrics. Native local evaluation disables cache and uses these
+provider counts without inventing token or monetary cost estimates.

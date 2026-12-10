@@ -32,7 +32,9 @@ def test_rca_uses_existing_gateway_and_cites_only_observed_evidence() -> None:
             uncertainty="One synthetic observation",
         )
     )
-    with patch("platform_aiops.llm.invoke", return_value=output) as invoke:
+    with patch(
+        "platform_aiops.llm.invoke", return_value=Completion(text=output, provider="local")
+    ) as invoke:
         report = analyze(gateway, "a", Incident(service="payment"), evidence())
         cached = analyze(gateway, "a", Incident(service="payment"), evidence())
     assert report.outcome == "hypothesis"
@@ -113,7 +115,9 @@ def test_gateway_json_mode_is_sent_on_wire_and_has_a_separate_cache_key() -> Non
         gateway = rca.Gateway(policy(providers=(provider(endpoint=endpoint),)))
         gateway.complete("a", rca.Prompt(text="JSON test", response_format="json"))
         assert json.loads(received[0].split(b"\r\n\r\n")[1])["format"] == "json"
-    with patch("platform_aiops.llm.invoke", return_value="text") as invoke:
+    with patch(
+        "platform_aiops.llm.invoke", return_value=Completion(text="text", provider="local")
+    ) as invoke:
         gateway.complete("a", rca.Prompt(text="JSON test"))
         assert invoke.call_count == 1
 
@@ -133,7 +137,9 @@ def test_schema_is_forwarded_charged_and_separates_cache() -> None:
         assert payload["format"] == json.loads(schema)
         assert gateway._usage["a"] == [1, len(b"test") + len(schema.encode()) + 128]
         assert gateway.complete("a", prompt).cached
-    with patch("platform_aiops.llm.invoke", return_value="{}") as invoke:
+    with patch(
+        "platform_aiops.llm.invoke", return_value=Completion(text="{}", provider="local")
+    ) as invoke:
         gateway.complete("a", rca.Prompt(text="test", response_format="json"))
         assert invoke.call_count == 1
 
@@ -187,13 +193,48 @@ def test_runner_auth_config_and_collection_failures(cluster: Cluster) -> None:
     with patch.object(rca, "collect", new_callable=AsyncMock) as collect:
         assert rca.run(cluster, gateway, "missing", incident).reason == "denied"
         collect.assert_not_called()
-    slow = rca.Gateway(policy(providers=(provider(timeout_seconds=16.0),)))
+    slow = rca.Gateway(policy(providers=(provider(timeout_seconds=31.0),)))
     with patch.object(rca, "collect", new_callable=AsyncMock) as collect:
         assert rca.run(cluster, slow, "a", incident).reason == "invalid_config"
         collect.assert_not_called()
     for error in (TriageError("denied"), TimeoutError()):
         with patch.object(rca, "collect", new_callable=AsyncMock, side_effect=error):
             assert rca.run(cluster, gateway, "a", incident).outcome == "failed"
+
+
+@pytest.mark.parametrize(
+    "timeouts,route,allowed",
+    [
+        ((30.0,), ("local",), True),
+        ((30.1,), ("local",), False),
+        ((15.0, 15.0), ("first", "local"), True),
+        ((16.0, 15.0), ("first", "local"), False),
+        ((120.0, 20.0), ("local",), True),
+    ],
+)
+def test_rca_attempt_deadlines_share_one_route_budget(
+    cluster: Cluster, timeouts: tuple[float, ...], route: tuple[str, ...], allowed: bool
+) -> None:
+    from unittest.mock import AsyncMock
+
+    from test_llm import provider
+
+    from platform_aiops.llm import TenantPolicy
+
+    names = ("local",) if len(timeouts) == 1 else ("first", "local")
+    gateway = rca.Gateway(
+        policy(
+            providers=tuple(
+                provider(name, timeout_seconds=timeout)
+                for name, timeout in zip(names, timeouts, strict=True)
+            ),
+            tenants=(TenantPolicy(tenant="a", providers=route, max_calls=2, max_units=10000),),
+        )
+    )
+    with patch.object(rca, "collect", AsyncMock(return_value={})) as collect:
+        result = rca.run(cluster, gateway, "a", Incident(service="payment"))
+    assert result.reason == ("no_evidence" if allowed else "invalid_config")
+    assert collect.call_count == int(allowed)
 
 
 def test_numeric_resource_links_remain_concrete() -> None:
@@ -214,3 +255,29 @@ def test_numeric_resource_links_remain_concrete() -> None:
         {"e1": Evidence(source=source, records=[{"text": "error"}], truncated=False)},
     )
     assert report.evidence["e1"].source == source
+
+
+def test_compact_prompt_keeps_full_provenance_in_report() -> None:
+    source = "k8s://local/api/v1/namespaces/platform-aiops/pods/payment-example-a/log"
+    output = json.dumps(
+        dict(
+            outcome="hypothesis",
+            hypothesis="Observe timeout",
+            evidence_ids=["e1"],
+            uncertainty="Synthetic only",
+        )
+    )
+    gateway = Mock(complete=Mock(return_value=Completion(text=output, provider="local")))
+    item = Evidence(
+        source=source,
+        records=[
+            {"name": "payment-example-a", "object": "payment-example-a", "text": "observed timeout"}
+        ],
+        truncated=False,
+    )
+    report = analyze(gateway, "a", Incident(service="payment"), {"e1": item})
+    assert report.evidence["e1"].source == source
+    assert report.evidence["e1"].records[0]["name"] == "payment-example-a"
+    prompt = gateway.complete.call_args.args[1].text
+    assert source not in prompt and "payment-example-a" not in prompt
+    assert "observed timeout" in prompt

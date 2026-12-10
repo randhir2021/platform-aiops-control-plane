@@ -72,3 +72,15 @@ Jobs have no token. Kyverno's fail-closed CEL policy rejects privileged/unpinned
 regular/init/ephemeral containers in the task namespaces. Existing demo resources
 are outside that policy scope. See [exact authority and limits](docs/gitops.md)
 and [ADR-008](docs/adr/008-policy-gated-gitops-canary.md).
+
+## TASK-06 evaluation boundary
+
+Only the explicit operator harness creates/deletes disposable fault Pods. Neither
+the RCA agent nor its MCP child receives those credentials or selects recovery
+commands. Preserve existing deployments/GitOps desired state. Serialize lifecycle,
+persist exact name/run/UID ownership before and after creation, refuse changed
+ownership and stop on failed cleanup. Interrupted runs require bounded operator
+recovery; never delete the namespace or broad label sets to clean up a test.
+Fixture environment/ground truth cannot enter model evidence. Count unknowns,
+errors and missing trials as failures; retain actual failed runs. Read
+[the evaluation contract](docs/evaluation.md) before running fault injection.

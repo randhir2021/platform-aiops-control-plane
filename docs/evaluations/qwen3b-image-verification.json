@@ -1,0 +1,13 @@
+{
+  "image": "docker.io/library/platform-aiops-demo@sha256:913b62b28867bcdeb9ed36136080582734712e427e2d8ffee01facf598f23196",
+  "docker_and_scanner_image_id": "sha256:913b62b28867bcdeb9ed36136080582734712e427e2d8ffee01facf598f23196",
+  "high_critical_findings": 0,
+  "scanner": "0.77.0",
+  "database": {
+    "Version": 2,
+    "NextUpdate": "2026-12-10T01:22:29.458653519Z",
+    "UpdatedAt": "2026-12-09T01:22:29.458653649Z",
+    "DownloadedAt": "2026-12-09T05:28:56.303077Z"
+  },
+  "raw_report_sha256": "d82417531d9c0629371bb8b94950c664d23d8c7c7d06627e5d9b761a2ec6b8c8"
+}

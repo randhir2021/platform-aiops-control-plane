@@ -39,6 +39,7 @@ def commands(gate: str) -> list[list[str]]:
                 ["gitleaks", "git", "--redact", "--no-banner", "--log-opts=--all", "."],
                 ["opa", "test", "policies/", "--verbose"],
                 [python, "-m", "scripts.manifests", "--schema-fixture"],
+                [python, "-m", "scripts.eval_local", "--schema-fixture"],
                 [
                     "kubeconform",
                     "-strict",
@@ -49,6 +50,7 @@ def commands(gate: str) -> list[list[str]]:
                     "schemas/{{.ResourceKind}}{{.KindSuffix}}.json",
                     "deploy/",
                     ".cache/local-stack.yaml",
+                    ".cache/eval-pods.yaml",
                 ],
                 [
                     "trivy",
@@ -60,6 +62,17 @@ def commands(gate: str) -> list[list[str]]:
                     "--skip-check-update",
                     "--skip-version-check",
                     ".cache/local-stack.yaml",
+                ],
+                [
+                    "trivy",
+                    "config",
+                    "--severity",
+                    "HIGH,CRITICAL",
+                    "--exit-code",
+                    "1",
+                    "--skip-check-update",
+                    "--skip-version-check",
+                    ".cache/eval-pods.yaml",
                 ],
                 [
                     "trivy",
