@@ -1,0 +1,183 @@
+{
+  "apiVersion": "argoproj.io/v1alpha1",
+  "kind": "Rollout",
+  "metadata": {
+    "name": "delivery-demo",
+    "namespace": "platform-delivery"
+  },
+  "spec": {
+    "replicas": 20,
+    "revisionHistoryLimit": 2,
+    "progressDeadlineSeconds": 180,
+    "progressDeadlineAbort": true,
+    "selector": {
+      "matchLabels": {
+        "app": "delivery-demo"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "delivery-demo"
+        }
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 65532,
+          "runAsGroup": 65532,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "containers": [
+          {
+            "name": "canary",
+            "image": "docker.io/library/platform-aiops-demo@sha256:b37186eae651cbbb162a716a3b02e18c4e396cfbfdf04d3f56c79d317a30f7d4",
+            "imagePullPolicy": "IfNotPresent",
+            "command": [
+              "python",
+              "-m",
+              "platform_aiops.canary_demo"
+            ],
+            "ports": [
+              {
+                "containerPort": 8080
+              }
+            ],
+            "env": [
+              {
+                "name": "REVISION",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "metadata.labels['rollouts-pod-template-hash']"
+                  }
+                }
+              }
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "resources": {
+              "requests": {
+                "cpu": "5m",
+                "memory": "32Mi"
+              },
+              "limits": {
+                "cpu": "100m",
+                "memory": "64Mi"
+              }
+            },
+            "readinessProbe": {
+              "httpGet": {
+                "path": "/healthz",
+                "port": 8080
+              },
+              "periodSeconds": 2
+            },
+            "livenessProbe": {
+              "httpGet": {
+                "path": "/healthz",
+                "port": 8080
+              },
+              "periodSeconds": 10
+            }
+          }
+        ]
+      }
+    },
+    "strategy": {
+      "canary": {
+        "stableService": "delivery-stable",
+        "canaryService": "delivery-canary",
+        "maxSurge": 1,
+        "maxUnavailable": 0,
+        "abortScaleDownDelaySeconds": 0,
+        "steps": [
+          {
+            "setWeight": 5
+          },
+          {
+            "pause": {
+              "duration": "5s"
+            }
+          },
+          {
+            "analysis": {
+              "templates": [
+                {
+                  "templateName": "golden-signals"
+                }
+              ],
+              "args": [
+                {
+                  "name": "revision",
+                  "valueFrom": {
+                    "podTemplateHashValue": "Latest"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "setWeight": 25
+          },
+          {
+            "pause": {
+              "duration": "5s"
+            }
+          },
+          {
+            "analysis": {
+              "templates": [
+                {
+                  "templateName": "golden-signals"
+                }
+              ],
+              "args": [
+                {
+                  "name": "revision",
+                  "valueFrom": {
+                    "podTemplateHashValue": "Latest"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "setWeight": 100
+          },
+          {
+            "pause": {
+              "duration": "5s"
+            }
+          },
+          {
+            "analysis": {
+              "templates": [
+                {
+                  "templateName": "golden-signals"
+                }
+              ],
+              "args": [
+                {
+                  "name": "revision",
+                  "valueFrom": {
+                    "podTemplateHashValue": "Latest"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

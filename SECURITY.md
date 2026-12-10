@@ -49,3 +49,26 @@ Projected evidence is redacted before model transmission/persistence; validated
 resource routing names remain intact. Redaction is incomplete. Model JSON and
 citations are validated and never executed; prompt injection can still corrupt
 conclusions. No tools accept shell commands, remediation or arbitrary URLs.
+
+## TASK-05 deployment boundary
+
+Deployment intent is a strict host-side library input. Only an authenticated trusted
+host constructs authority, artifact allowlists, credentials and verifier/transport
+configuration. The agent has no Kubernetes client or cluster credentials. Its
+ServiceAccount has no grants and no mounted token. Treat model suggestions as data.
+The GitHub client may propose one digest change in one fixed file/repository;
+the host must use the real preflight, and CI plus human review govern merge.
+
+Preflight binds a locally trusted Cosign signature to exact OCI manifest/archive
+bytes and runs native offline Trivy on the snapshot. Missing/invalid/stale inputs
+fail closed. Offline local-key verification omits transparency-log verification;
+it does not establish builder identity or registry provenance. Signing keys are
+operator-only. Cached vulnerability data has a maximum age of 48h for preflight.
+
+Only separately provisioned, namespaced Argo controllers may reconcile workloads.
+Rollouts' predefined failed-analysis abort restores stable runtime capacity without
+editing Git; desired-state rollback still requires a verified, reviewed PR. Analysis
+Jobs have no token. Kyverno's fail-closed CEL policy rejects privileged/unpinned
+regular/init/ephemeral containers in the task namespaces. Existing demo resources
+are outside that policy scope. See [exact authority and limits](docs/gitops.md)
+and [ADR-008](docs/adr/008-policy-gated-gitops-canary.md).

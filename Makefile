@@ -29,3 +29,19 @@ llm-smoke:
 
 rca-smoke:
 	$(PYTHON) -m scripts.rca_smoke
+
+.PHONY: gitops-prepare gitops-build gitops-install gitops-smoke gitops-dashboard
+gitops-prepare:
+	$(PYTHON) -m scripts.gitops_prepare
+
+gitops-build:
+	$(PYTHON) -m scripts.gitops_local --build
+
+gitops-install:
+	$(PYTHON) -m scripts.gitops_local
+
+gitops-smoke:
+	$(PYTHON) -m scripts.gitops_smoke
+
+gitops-dashboard:
+	KUBECONFIG=".cache/local/kubeconfig" argocd --core --kube-context kind-platform-aiops-task02 admin dashboard --namespace argocd --address 127.0.0.1 --port 8080

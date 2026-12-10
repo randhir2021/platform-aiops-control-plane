@@ -1,11 +1,12 @@
 # Platform AIOps Control Plane
 
 A local-first DevOps portfolio demonstrating policy-gated AI assistance, read-only
-incident triage, and reviewed GitOps delivery. **Current scope: TASK-04 local MCP,
-scoped RBAC and bounded RCA; publication held.** Three instrumented sample services,
-local observability and a bounded host-side LLM gateway are included. GitOps agents
-and RCA/MTTR benchmark results remain future work. See the
-[TASK-04 triage contracts](docs/triage.md) and [validation record](docs/task04-validation.md).
+incident triage, and reviewed GitOps delivery. **Current scope: TASK-05 local
+policy-gated GitOps/canary implementation; local acceptance passed.** TASK-04 merged in
+PR #5. Three instrumented sample services, local observability, a bounded LLM gateway
+and scoped MCP/RCA remain included. See [GitOps contracts](docs/gitops.md),
+[TASK-05 validation](docs/task05-validation.md) and [triage contracts](docs/triage.md).
+RCA accuracy and MTTR benchmarks remain TASK-06 work.
 
 ## Quick start
 
@@ -49,6 +50,11 @@ kubectl/KinD, and Docker Desktop. It restores PATH after each invocation.
 | `make down-local` | Remove this checkout's demo cluster and credentials |
 | `make llm-smoke` | Explicit real loopback Ollama fallback/cache/budget acceptance |
 | `make rca-smoke` | Explicit local RBAC setup, actual authorization denials, MCP and Ollama RCA |
+| `make gitops-prepare` | Cache checksum-locked official controller installation inputs |
+| `make gitops-build` | Build, scan and import remediated pinned local TASK-05 images |
+| `make gitops-install` | Trusted operator installation in separate local task namespaces |
+| `make gitops-smoke` | Real signed-artifact, admission, Git reconciliation and canary-abort acceptance |
+| `make gitops-dashboard` | Operator-only Argo CD Core UI on http://127.0.0.1:8080 |
 
 The demo needs a running x86-64 Linux Docker engine, Bash, GNU Make, kubectl
 1.34–1.36, and the pinned KinD tool installed by bootstrap. Nothing creates cloud
@@ -71,7 +77,8 @@ remote generation is denied without explicit trusted configuration.
 The following diagram describes the **target architecture**. TASK-01 supplies the
 policy specification and validation pipeline; TASK-02 adds the local demo described
 in [its architecture](docs/local-architecture.md). TASK-03 adds the isolated LLM
-library; TASK-04 adds the host-side MCP/RCA boundary. GitOps components remain future work.
+library; TASK-04 adds the host-side MCP/RCA boundary. TASK-05 implements the local
+GitOps/canary boundary described in [ADR-008](docs/adr/008-policy-gated-gitops-canary.md).
 
 ```mermaid
 C4Context
@@ -103,8 +110,8 @@ triage never receives secrets, exec, wildcard permissions, or write verbs.
 | TASK-01 | Scaffold, ADR-001–004, security baseline, CI | Merged |
 | TASK-02 | KinD, instrumented gateway/order/payment, Grafana/Loki/Tempo | Locally deployed and tested; reported app-image findings resolved |
 | TASK-03 | LLM gateway, budgets, cache, PII redaction, Ollama fallback | Merged in PR #4 |
-| TASK-04 | Read-only MCP, RBAC, bounded structured RCA | Implemented locally; publication held |
-| TASK-05 | GitOps PR agent, canary policies, supply-chain verification | Planned |
+| TASK-04 | Read-only MCP, RBAC, bounded structured RCA | Merged in PR #5 |
+| TASK-05 | GitOps PR agent, canary policies, supply-chain verification | Implemented; local acceptance passed |
 | TASK-06 | Five fault scenarios, measured RCA/MTTR/token scorecard | Planned |
 | TASK-07 | Optional Crossplane self-service and ephemeral environments | Later |
 | TASK-08 | Optional right-sizing, autoscaling, dry-run resource reaper | Later |

@@ -9,3 +9,13 @@ commit `7464e8eb55dab7063a4e6cb6cd6e2ed19f399580`. The upstream license is inclu
 Add schemas for new resource kinds alongside their manifests. Kubeconform uses
 only this directory and must fail when a schema is missing. Never enable
 `-ignore-missing-schemas` to make a new resource pass validation.
+
+TASK-05 adds Rollout/AnalysisTemplate (Argo Rollouts v1.11.0), Application/AppProject
+(Argo CD v3.6.6), and ValidatingPolicy (Kyverno v1.20.0, served v1 API) schemas.
+`scripts/gitops.lock.json` records official manifest URLs and SHA-256 checksums;
+`python -m scripts.gitops_prepare --schemas` reproducibly derives the standalone
+schemas from those verified CRDs. Typed objects reject additional properties;
+upstream free-form maps remain maps. Kubernetes ObjectMeta comes from the existing
+strict 1.35.0 schema. Normal security gates use only checked-in schemas, with no
+remote fallback. Regression tests prove unknown spec fields fail every new kind.
+The source projects' license texts are retained in `licenses/`.

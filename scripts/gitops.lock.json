@@ -1,0 +1,14 @@
+{
+  "rollouts": {
+    "url": "https://raw.githubusercontent.com/argoproj/argo-rollouts/v1.11.0/manifests/install.yaml",
+    "sha256": "8dd9d8fca34c6fd4640aef7653af606c6a949e2c0a13d3469eff1faa0958c3a8"
+  },
+  "argocd": {
+    "url": "https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.6/manifests/core-install.yaml",
+    "sha256": "148cc5d3c84c8b6c3b12148f282bbf7e2e80798b6cc2f9d916268ecc01e5be6b"
+  },
+  "kyverno": {
+    "url": "https://github.com/kyverno/kyverno/releases/download/v1.20.0/install.yaml",
+    "sha256": "a93cbe980ce77142f6a5b2c0fdee72a2aaa7b1d0434116d2adbed1909dc9483e"
+  }
+}
