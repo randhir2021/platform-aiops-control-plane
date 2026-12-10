@@ -45,3 +45,13 @@ gitops-smoke:
 
 gitops-dashboard:
 	KUBECONFIG=".cache/local/kubeconfig" argocd --core --kube-context kind-platform-aiops-task02 admin dashboard --namespace argocd --address 127.0.0.1 --port 8080
+
+.PHONY: eval-prepare eval eval-cleanup
+eval-prepare:
+	$(PYTHON) -m scripts.eval_local --prepare
+
+eval:
+	$(PYTHON) -m scripts.eval_local
+
+eval-cleanup:
+	$(PYTHON) -m scripts.eval_local --cleanup

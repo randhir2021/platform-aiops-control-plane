@@ -178,7 +178,9 @@ def test_global_budget_charges_before_attempt_and_never_refunds(limits: dict[str
 def test_tenant_budget_isolation_and_exact_units() -> None:
     tenant = TenantPolicy(tenant="a", providers=("local",), max_calls=1, max_units=130)
     gateway = Gateway(policy(tenants=(tenant, policy().tenants[1])))
-    with patch.object(llm, "invoke", return_value="ok") as call:
+    with patch.object(
+        llm, "invoke", return_value=llm.Completion(text="ok", provider="local")
+    ) as call:
         gateway.complete("a", Prompt(text="é"))
         assert gateway._usage["a"] == [1, 130]
         assert gateway.complete("a", Prompt(text="é")).cached
@@ -193,7 +195,11 @@ def test_fallback_and_exhausted_fallback_budget() -> None:
     config = policy(providers=(provider("primary"), provider()), tenants=(tenant,))
     for calls, expected in ((2, "ok"), (1, "budget")):
         gateway = Gateway(config.model_copy(update={"max_calls": calls}))
-        with patch.object(llm, "invoke", side_effect=[OSError("unsafe"), "ok"]) as call:
+        with patch.object(
+            llm,
+            "invoke",
+            side_effect=[OSError("unsafe"), llm.Completion(text="ok", provider="local")],
+        ) as call:
             if expected == "ok":
                 assert gateway.complete("a", Prompt(text="hi")).provider == "local"
                 assert call.call_count == 2
@@ -205,7 +211,9 @@ def test_fallback_and_exhausted_fallback_budget() -> None:
 
 def test_cache_lru_ttl_output_limit_and_no_failure_cache() -> None:
     gateway = Gateway(policy(cache_entries=1, cache_ttl_seconds=1.0))
-    with patch.object(llm, "invoke", return_value="ok") as call:
+    with patch.object(
+        llm, "invoke", return_value=llm.Completion(text="ok", provider="local")
+    ) as call:
         gateway.complete("a", Prompt(text="one"))
         gateway.complete("a", Prompt(text="two"))
         gateway.complete("a", Prompt(text="one"))
@@ -216,11 +224,15 @@ def test_cache_lru_ttl_output_limit_and_no_failure_cache() -> None:
         assert call.call_count == 4
     for config in (policy(cache_bytes=1), policy(cache_entries=0)):
         gateway = Gateway(config)
-        with patch.object(llm, "invoke", return_value="ok"):
+        with patch.object(llm, "invoke", return_value=llm.Completion(text="ok", provider="local")):
             gateway.complete("a", Prompt(text="hi"))
         assert not gateway._cache
     gateway = Gateway(policy())
-    with patch.object(llm, "invoke", return_value="x" * 16_385):
+    with patch.object(
+        llm,
+        "invoke",
+        return_value=llm.Completion.model_construct(text="x" * 16_385, provider="local"),
+    ):
         with pytest.raises(GatewayError, match="^unavailable$"):
             gateway.complete("a", Prompt(text="hi"))
     assert not gateway._cache
@@ -270,7 +282,7 @@ def test_chunked_and_deadline() -> None:
         b"\r\n\r\n" + f"{len(body):x}\r\n".encode() + body + b"\r\n0\r\n\r\n"
     )
     with wire(raw) as (endpoint, _):
-        assert llm.invoke(provider(endpoint=endpoint), Prompt(text="hi")) == "ok"
+        assert llm.invoke(provider(endpoint=endpoint), Prompt(text="hi")).text == "ok"
     with wire(response(body), delay=0.5) as (endpoint, _):
         start = time.monotonic()
         with pytest.raises(TimeoutError):
@@ -445,10 +457,10 @@ def test_concurrent_request_is_busy_without_spending() -> None:
     entered, release = threading.Event(), threading.Event()
     gateway = Gateway(policy())
 
-    def blocked(config: Provider, prompt: Prompt) -> str:
+    def blocked(config: Provider, prompt: Prompt) -> llm.Completion:
         entered.set()
         assert release.wait(timeout=3)
-        return "ok"
+        return llm.Completion(text="ok", provider=config.name)
 
     with patch.object(llm, "invoke", side_effect=blocked):
         thread = threading.Thread(target=gateway.complete, args=("a", Prompt(text="hello")))
@@ -508,7 +520,9 @@ def test_tenant_provider_and_cache_isolation() -> None:
         for name in ("a", "b")
     )
     gateway = Gateway(policy(providers=(provider("a"), provider("b")), tenants=tenants))
-    with patch.object(llm, "invoke", side_effect=lambda p, _: p.name) as call:
+    with patch.object(
+        llm, "invoke", side_effect=lambda p, _: llm.Completion(text=p.name, provider=p.name)
+    ) as call:
         for name in ("a", "b"):
             assert gateway.complete(name, Prompt(text="same")).text == name
             assert gateway.complete(name, Prompt(text="same")).cached
@@ -520,3 +534,30 @@ def test_tenant_provider_and_cache_isolation() -> None:
             gateway.complete("a", Prompt(text="a"))
         call.assert_not_called()
         assert gateway._total == [0, 0]
+
+
+def test_actual_ollama_tokens_are_separate_from_budget_and_cache_hits() -> None:
+    body = json.dumps(
+        dict(model="demo", response="ok", done=True, prompt_eval_count=27, eval_count=3)
+    ).encode()
+    with wire(response(body)) as (endpoint, _):
+        gateway = Gateway(policy(providers=(provider(endpoint=endpoint),)))
+        first = gateway.complete("a", Prompt(text="hi"))
+        assert (first.prompt_tokens, first.output_tokens) == (27, 3)
+        assert gateway._usage["a"] == [1, 130]
+        second = gateway.complete("a", Prompt(text="hi"))
+        assert second.cached and second.prompt_tokens is None and second.output_tokens is None
+    with wire(response(b'{"model":"demo","response":"ok","done":true}')) as (endpoint, _):
+        result = llm.invoke(provider(endpoint=endpoint), Prompt(text="hi"))
+        assert result.prompt_tokens is None and result.output_tokens is None
+
+
+@pytest.mark.parametrize("count", [-1, True, 1.5, 1_000_001, "27"])
+def test_malformed_provider_token_counts_fail_closed(count: object) -> None:
+    body = json.dumps(
+        dict(model="demo", response="ok", done=True, prompt_eval_count=count)
+    ).encode()
+    with wire(response(body)) as (endpoint, _):
+        gateway = Gateway(policy(providers=(provider(endpoint=endpoint),)))
+        with pytest.raises(GatewayError, match="^unavailable$"):
+            gateway.complete("a", Prompt(text="hi"))

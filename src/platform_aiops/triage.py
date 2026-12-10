@@ -204,6 +204,10 @@ def project(resource: str, item: dict[str, Any]) -> dict[str, Any]:
                 "name": c.get("name", ""),
                 "ready": c.get("ready", False),
                 "restarts": c.get("restartCount", 0),
+                "waiting_reason": c.get("state", {}).get("waiting", {}).get("reason", ""),
+                "terminated_reason": c.get("lastState", {})
+                .get("terminated", {})
+                .get("reason", c.get("state", {}).get("terminated", {}).get("reason", "")),
             }
             for c in status.get("containerStatuses", [])[:10]
         ]

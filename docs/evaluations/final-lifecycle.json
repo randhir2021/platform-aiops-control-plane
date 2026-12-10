@@ -1,0 +1,7 @@
+{
+  "healthy_fixture_cycles": 2,
+  "successful_checkout_probes": 6,
+  "owned_evaluation_pods": 0,
+  "original_deployments_preserved": 7,
+  "argo_preserved": true
+}

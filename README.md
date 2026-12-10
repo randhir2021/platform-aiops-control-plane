@@ -1,12 +1,12 @@
 # Platform AIOps Control Plane
 
 A local-first DevOps portfolio demonstrating policy-gated AI assistance, read-only
-incident triage, and reviewed GitOps delivery. **Current scope: TASK-05 local
-policy-gated GitOps/canary implementation; local acceptance passed.** TASK-04 merged in
-PR #5. Three instrumented sample services, local observability, a bounded LLM gateway
-and scoped MCP/RCA remain included. See [GitOps contracts](docs/gitops.md),
-[TASK-05 validation](docs/task05-validation.md) and [triage contracts](docs/triage.md).
-RCA accuracy and MTTR benchmarks remain TASK-06 work.
+incident triage, and reviewed GitOps delivery. **Current scope: TASK-06 local
+fault-evaluation harness; accuracy acceptance is not yet met.** TASK-05 merged in
+PR #6. Three instrumented sample services, local observability, a bounded LLM
+gateway, scoped MCP/RCA and policy-gated canaries remain included. See
+[evaluation contracts](docs/evaluation.md), [actual TASK-06 validation](docs/task06-validation.md),
+[GitOps contracts](docs/gitops.md) and [triage contracts](docs/triage.md).
 
 ## Quick start
 
@@ -55,6 +55,9 @@ kubectl/KinD, and Docker Desktop. It restores PATH after each invocation.
 | `make gitops-install` | Trusted operator installation in separate local task namespaces |
 | `make gitops-smoke` | Real signed-artifact, admission, Git reconciliation and canary-abort acceptance |
 | `make gitops-dashboard` | Operator-only Argo CD Core UI on http://127.0.0.1:8080 |
+| `make eval-prepare` | Build, offline-scan and import the disposable fault fixture by digest |
+| `make eval` | Run five real faults twice through MCP/Ollama; export a measured scorecard |
+| `make eval-cleanup` | Recover the exact recorded evaluation Pod after an interrupted run |
 
 The demo needs a running x86-64 Linux Docker engine, Bash, GNU Make, kubectl
 1.34–1.36, and the pinned KinD tool installed by bootstrap. Nothing creates cloud
@@ -66,6 +69,27 @@ integration or startup targets as achieved.
 Missing tools, scanner data, or schemas fail checks. No global coverage percentage
 is imposed yet; behavioral changes require meaningful positive and negative tests.
 Schema validation does not replace Kubernetes admission or integration tests.
+
+## Measured local benchmark
+
+Latest cached-model live run: **0/10, FAIL**. Best earlier development run: 2/10.
+The roadmap's >=90% acceptance is **not met**. All five real faults ran twice and
+cleaned up; no failed/unknown diagnosis was converted to a success. These are small
+synthetic cause-classification measurements, with operator-assisted recovery.
+
+| Fault | Correct / planned | Mean diagnosis s | Mean operator-assisted MTTR s | Prompt / output tokens | Cleanup |
+| --- | --- | --- | --- | --- | --- |
+| oom_killed | 0/2 | 10.210 | 21.824 | unknown | yes |
+| bad_image | 0/2 | 6.702 | 16.139 | unknown | yes |
+| db_pool_exhaustion | 0/2 | 6.741 | 18.115 | 1358 / 92 | yes |
+| latency_spike | 0/2 | 6.916 | 19.855 | 1352 / 103 | yes |
+| dns_block | 0/2 | 9.300 | 20.443 | unknown | yes |
+
+Timings start at confirmed fault observation; MTTR includes known-fixture recovery
+and three healthy probes. Tokens are provider-reported, with unavailable usage
+left unknown. See [scorecard](docs/task06-scorecard.md),
+[actual run history and limits](docs/task06-validation.md) and
+[Loom recording script](docs/task06-demo-script.md). No video was uploaded.
 
 ## Architecture
 
@@ -79,6 +103,7 @@ policy specification and validation pipeline; TASK-02 adds the local demo descri
 in [its architecture](docs/local-architecture.md). TASK-03 adds the isolated LLM
 library; TASK-04 adds the host-side MCP/RCA boundary. TASK-05 implements the local
 GitOps/canary boundary described in [ADR-008](docs/adr/008-policy-gated-gitops-canary.md).
+TASK-06 adds the explicit operator-owned evaluation in [ADR-009](docs/adr/009-owned-chaos-evaluation.md).
 
 ```mermaid
 C4Context
@@ -111,8 +136,8 @@ triage never receives secrets, exec, wildcard permissions, or write verbs.
 | TASK-02 | KinD, instrumented gateway/order/payment, Grafana/Loki/Tempo | Locally deployed and tested; reported app-image findings resolved |
 | TASK-03 | LLM gateway, budgets, cache, PII redaction, Ollama fallback | Merged in PR #4 |
 | TASK-04 | Read-only MCP, RBAC, bounded structured RCA | Merged in PR #5 |
-| TASK-05 | GitOps PR agent, canary policies, supply-chain verification | Implemented; local acceptance passed |
-| TASK-06 | Five fault scenarios, measured RCA/MTTR/token scorecard | Planned |
+| TASK-05 | GitOps PR agent, canary policies, supply-chain verification | Merged in PR #6; local acceptance passed |
+| TASK-06 | Five fault scenarios, measured RCA/MTTR/token scorecard | Local harness implemented; accuracy acceptance failed |
 | TASK-07 | Optional Crossplane self-service and ephemeral environments | Later |
 | TASK-08 | Optional right-sizing, autoscaling, dry-run resource reaper | Later |
 

@@ -1,0 +1,178 @@
+[
+  {
+    "case": "oom_killed",
+    "correct": false,
+    "report": {
+      "outcome": "insufficient_evidence",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "insufficient_evidence",
+        "hypothesis": "Unknown",
+        "evidence_ids": [],
+        "uncertainty": "unknown",
+        "cause": "oom_killed"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-a90e4decad855",
+          "records": [
+            {
+              "name": "eval-a90e4decad855",
+              "phase": "Running",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": false,
+                  "restarts": 1,
+                  "waiting_reason": "",
+                  "terminated_reason": "OOMKilled"
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [],
+          "truncated": true
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 562,
+      "output_tokens": 46
+    }
+  },
+  {
+    "case": "bad_image",
+    "correct": false,
+    "report": {
+      "outcome": "failed",
+      "reason": "invalid_output",
+      "analysis": null,
+      "evidence": {},
+      "cached": false,
+      "prompt_tokens": null,
+      "output_tokens": null
+    }
+  },
+  {
+    "case": "db_pool_exhaustion",
+    "correct": false,
+    "report": {
+      "outcome": "insufficient_evidence",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "insufficient_evidence",
+        "hypothesis": "Unknown",
+        "evidence_ids": [],
+        "uncertainty": "unknown",
+        "cause": "oom_killed"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-ad8f76e4c742c",
+          "records": [
+            {
+              "name": "eval-ad8f76e4c742c",
+              "phase": "Running",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": true,
+                  "restarts": 0,
+                  "waiting_reason": "",
+                  "terminated_reason": ""
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [],
+          "truncated": true
+        },
+        "e3": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-ad8f76e4c742c/log",
+          "records": [
+            {
+              "text": "{\"event\": \"request.completed\", \"status\": 503, \"duration_ms\": 50.264, \"message\": \"database connection pool acquisition timed out; capacity=2 active=2\"}\n"
+            }
+          ],
+          "truncated": false
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 665,
+      "output_tokens": 46
+    }
+  },
+  {
+    "case": "latency_spike",
+    "correct": false,
+    "report": {
+      "outcome": "failed",
+      "reason": "invalid_output",
+      "analysis": null,
+      "evidence": {},
+      "cached": false,
+      "prompt_tokens": null,
+      "output_tokens": null
+    }
+  },
+  {
+    "case": "dns_block",
+    "correct": false,
+    "report": {
+      "outcome": "insufficient_evidence",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "insufficient_evidence",
+        "hypothesis": "Unknown",
+        "evidence_ids": [],
+        "uncertainty": "unknown",
+        "cause": "oom_killed"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-afc903ddeb6ee",
+          "records": [
+            {
+              "name": "eval-afc903ddeb6ee",
+              "phase": "Running",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": true,
+                  "restarts": 0,
+                  "waiting_reason": "",
+                  "terminated_reason": ""
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [],
+          "truncated": true
+        },
+        "e3": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-afc903ddeb6ee/log",
+          "records": [
+            {
+              "text": "{\"event\": \"request.completed\", \"status\": 503, \"duration_ms\": 1001.145, \"message\": \"DNS resolution failed: temporary name lookup failure\"}\n"
+            }
+          ],
+          "truncated": false
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 653,
+      "output_tokens": 46
+    }
+  }
+]

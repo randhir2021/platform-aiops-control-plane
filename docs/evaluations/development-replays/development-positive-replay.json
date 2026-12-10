@@ -1,0 +1,152 @@
+[
+  {
+    "mode": "generate",
+    "case": "oom_killed",
+    "correct": true,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "The incident is caused by a short-term issue with the Kubernetes cluster, specifically the OOM (Out of Memory) error.",
+      "evidence_ids": [
+        "e1"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  },
+  {
+    "mode": "generate",
+    "case": "bad_image",
+    "correct": false,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "The synthetic incident involves a Kubernetes pod named 'eval-a4dde6552d830' that is experiencing issues with the 'docker.io/library/platform-aiops-demo@sha256:[REDACTED]' image.",
+      "evidence_ids": [
+        "e1",
+        "e2"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  },
+  {
+    "mode": "generate",
+    "case": "db_pool_exhaustion",
+    "correct": false,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "The synthetic incident involves a Kubernetes pod that is experiencing a database connection pool acquisition timeout.",
+      "evidence_ids": [
+        "e1",
+        "e3"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  },
+  {
+    "mode": "generate",
+    "case": "latency_spike",
+    "correct": false,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "The synthetic incident involves a Kubernetes pod named 'eval-a0911528acf58' that is running and has been scheduled to be assigned to a task named 'platform-aiops-task02-control-plane'. The pod has been pulled and created, but the container image is already present on the machine and can be accessed by the pod.",
+      "evidence_ids": [
+        "e1",
+        "e2",
+        "e3"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  },
+  {
+    "mode": "generate",
+    "case": "dns_block",
+    "correct": false,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "The synthetic incident involves a DNS resolution failure, which is a common issue in Kubernetes environments.",
+      "evidence_ids": [
+        "e1",
+        "e3"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  },
+  {
+    "mode": "chat",
+    "case": "oom_killed",
+    "correct": true,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "The incident is caused by a short-term issue with the Kubernetes cluster, specifically the OOM (Out of Memory) error.",
+      "evidence_ids": [
+        "e1"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  },
+  {
+    "mode": "chat",
+    "case": "bad_image",
+    "correct": false,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "The synthetic incident involves a Kubernetes pod named 'eval-a4dde6552d830' that is experiencing issues with the 'docker.io/library/platform-aiops-demo@sha256:[REDACTED]' image.",
+      "evidence_ids": [
+        "e1",
+        "e2"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  },
+  {
+    "mode": "chat",
+    "case": "db_pool_exhaustion",
+    "correct": false,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "The synthetic incident involves a Kubernetes pod that is experiencing a database connection pool acquisition timeout.",
+      "evidence_ids": [
+        "e1",
+        "e3"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  },
+  {
+    "mode": "chat",
+    "case": "latency_spike",
+    "correct": false,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "The synthetic incident involves a Kubernetes pod named 'eval-a0911528acf58' that is running and has been scheduled to be assigned to a task named 'platform-aiops-task02-control-plane'. The pod has been pulled and created, but the container image is already present on the machine and can be accessed by the pod.",
+      "evidence_ids": [
+        "e1",
+        "e2",
+        "e3"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  },
+  {
+    "mode": "chat",
+    "case": "dns_block",
+    "correct": false,
+    "analysis": {
+      "outcome": "hypothesis",
+      "hypothesis": "The synthetic incident involves a DNS resolution failure, which is a common issue in Kubernetes environments.",
+      "evidence_ids": [
+        "e1",
+        "e3"
+      ],
+      "uncertainty": "limitations",
+      "cause": "oom_killed"
+    }
+  }
+]

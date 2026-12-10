@@ -1,0 +1,677 @@
+[
+  {
+    "case": "oom_killed",
+    "repetition": 1,
+    "correct": true,
+    "diagnosis_seconds": 6.332454900009907,
+    "recovery_seconds": 20.119175800005905,
+    "prompt_tokens": 392,
+    "output_tokens": 57,
+    "cleanup": true,
+    "failure": "",
+    "report": {
+      "outcome": "hypothesis",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "hypothesis",
+        "hypothesis": "payment pod was terminated due to OOMKilled",
+        "evidence_ids": [
+          "e1"
+        ],
+        "uncertainty": "limitations",
+        "cause": "oom_killed"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-a90e4decad855",
+          "records": [
+            {
+              "name": "eval-a90e4decad855",
+              "phase": "Running",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": false,
+                  "restarts": 1,
+                  "waiting_reason": "",
+                  "terminated_reason": "OOMKilled"
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [],
+          "truncated": true
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 392,
+      "output_tokens": 57
+    }
+  },
+  {
+    "case": "bad_image",
+    "repetition": 1,
+    "correct": false,
+    "diagnosis_seconds": 8.395653200001107,
+    "recovery_seconds": 18.131574800005183,
+    "prompt_tokens": 660,
+    "output_tokens": 64,
+    "cleanup": true,
+    "failure": "",
+    "report": {
+      "outcome": "hypothesis",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "hypothesis",
+        "hypothesis": "payment service is experiencing a container image not being present with a pull policy of 'Never' error",
+        "evidence_ids": [
+          "e1"
+        ],
+        "uncertainty": "limitations",
+        "cause": "unknown"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-a4dde6552d830",
+          "records": [
+            {
+              "name": "eval-a4dde6552d830",
+              "phase": "Pending",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": false,
+                  "restarts": 0,
+                  "waiting_reason": "ErrImageNeverPull",
+                  "terminated_reason": ""
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [
+            {
+              "name": "eval-a4dde6552d830.18efd361a04f1bf7",
+              "type": "Normal",
+              "reason": "Scheduled",
+              "message": "Successfully assigned platform-aiops/eval-a4dde6552d830 to platform-aiops-task02-control-plane",
+              "object": "eval-a4dde6552d830"
+            },
+            {
+              "name": "eval-a4dde6552d830.18efd361bf96209a",
+              "type": "Warning",
+              "reason": "ErrImageNeverPull",
+              "message": "Container image \"docker.io/library/platform-aiops-demo@sha256:[REDACTED]\" is not present with pull policy of Never",
+              "object": "eval-a4dde6552d830"
+            },
+            {
+              "name": "eval-a4dde6552d830.18efd361bf96af5a",
+              "type": "Warning",
+              "reason": "Failed",
+              "message": "Error: ErrImageNeverPull",
+              "object": "eval-a4dde6552d830"
+            }
+          ],
+          "truncated": true
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 660,
+      "output_tokens": 64
+    }
+  },
+  {
+    "case": "db_pool_exhaustion",
+    "repetition": 1,
+    "correct": false,
+    "diagnosis_seconds": 7.377245700001367,
+    "recovery_seconds": 20.85007109999424,
+    "prompt_tokens": 497,
+    "output_tokens": 56,
+    "cleanup": true,
+    "failure": "",
+    "report": {
+      "outcome": "hypothesis",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "hypothesis",
+        "hypothesis": "payment service is experiencing a database connection pool acquisition timeout issue.",
+        "evidence_ids": [
+          "e1"
+        ],
+        "uncertainty": "limitations",
+        "cause": "unknown"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-ad8f76e4c742c",
+          "records": [
+            {
+              "name": "eval-ad8f76e4c742c",
+              "phase": "Running",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": true,
+                  "restarts": 0,
+                  "waiting_reason": "",
+                  "terminated_reason": ""
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [],
+          "truncated": true
+        },
+        "e3": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-ad8f76e4c742c/log",
+          "records": [
+            {
+              "text": "{\"event\": \"request.completed\", \"status\": 503, \"duration_ms\": 50.264, \"message\": \"database connection pool acquisition timed out; capacity=2 active=2\"}\n"
+            }
+          ],
+          "truncated": false
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 497,
+      "output_tokens": 56
+    }
+  },
+  {
+    "case": "latency_spike",
+    "repetition": 1,
+    "correct": false,
+    "diagnosis_seconds": 10.27417059999425,
+    "recovery_seconds": 22.17099149999558,
+    "prompt_tokens": 873,
+    "output_tokens": 59,
+    "cleanup": true,
+    "failure": "",
+    "report": {
+      "outcome": "hypothesis",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "hypothesis",
+        "hypothesis": "The incident is caused by a timeout in the pod's request latency budget.",
+        "evidence_ids": [
+          "e1"
+        ],
+        "uncertainty": "limitations",
+        "cause": "unknown"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-a0911528acf58",
+          "records": [
+            {
+              "name": "eval-a0911528acf58",
+              "phase": "Running",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": true,
+                  "restarts": 0,
+                  "waiting_reason": "",
+                  "terminated_reason": ""
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [
+            {
+              "name": "eval-a0911528acf58.18efd370979831e5",
+              "type": "Normal",
+              "reason": "Scheduled",
+              "message": "Successfully assigned platform-aiops/eval-a0911528acf58 to platform-aiops-task02-control-plane",
+              "object": "eval-a0911528acf58"
+            },
+            {
+              "name": "eval-a0911528acf58.18efd370b7272998",
+              "type": "Normal",
+              "reason": "Pulled",
+              "message": "Container image \"docker.io/library/platform-aiops-demo@sha256:a8908e7b9014c19c309764789df22f0ba740cc6b0706da6f70f078bcb4748eb1\" already present on machine and can be accessed by the pod",
+              "object": "eval-a0911528acf58"
+            },
+            {
+              "name": "eval-a0911528acf58.18efd370b8a44796",
+              "type": "Normal",
+              "reason": "Created",
+              "message": "Container created",
+              "object": "eval-a0911528acf58"
+            },
+            {
+              "name": "eval-a0911528acf58.18efd370c3d6432b",
+              "type": "Normal",
+              "reason": "Started",
+              "message": "Container started",
+              "object": "eval-a0911528acf58"
+            }
+          ],
+          "truncated": true
+        },
+        "e3": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-a0911528acf58/log",
+          "records": [
+            {
+              "text": "{\"event\": \"request.completed\", \"status\": 200, \"duration_ms\": 800.16, \"message\": \"request latency exceeded 200ms budget\"}\n"
+            }
+          ],
+          "truncated": false
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 873,
+      "output_tokens": 59
+    }
+  },
+  {
+    "case": "dns_block",
+    "repetition": 1,
+    "correct": false,
+    "diagnosis_seconds": 6.416381600007298,
+    "recovery_seconds": 19.93046790000517,
+    "prompt_tokens": 482,
+    "output_tokens": 52,
+    "cleanup": true,
+    "failure": "",
+    "report": {
+      "outcome": "hypothesis",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "hypothesis",
+        "hypothesis": "payment service is experiencing DNS resolution failure",
+        "evidence_ids": [
+          "e1"
+        ],
+        "uncertainty": "limitations",
+        "cause": "unknown"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-afc903ddeb6ee",
+          "records": [
+            {
+              "name": "eval-afc903ddeb6ee",
+              "phase": "Running",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": true,
+                  "restarts": 0,
+                  "waiting_reason": "",
+                  "terminated_reason": ""
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [],
+          "truncated": true
+        },
+        "e3": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-afc903ddeb6ee/log",
+          "records": [
+            {
+              "text": "{\"event\": \"request.completed\", \"status\": 503, \"duration_ms\": 1001.145, \"message\": \"DNS resolution failed: temporary name lookup failure\"}\n"
+            }
+          ],
+          "truncated": false
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 482,
+      "output_tokens": 52
+    }
+  },
+  {
+    "case": "oom_killed",
+    "repetition": 2,
+    "correct": true,
+    "diagnosis_seconds": 6.53625779999129,
+    "recovery_seconds": 20.32552269998996,
+    "prompt_tokens": 395,
+    "output_tokens": 57,
+    "cleanup": true,
+    "failure": "",
+    "report": {
+      "outcome": "hypothesis",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "hypothesis",
+        "hypothesis": "payment pod was terminated due to OOMKilled",
+        "evidence_ids": [
+          "e1"
+        ],
+        "uncertainty": "limitations",
+        "cause": "oom_killed"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-a52e67e6a8acb",
+          "records": [
+            {
+              "name": "eval-a52e67e6a8acb",
+              "phase": "Running",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": false,
+                  "restarts": 1,
+                  "waiting_reason": "",
+                  "terminated_reason": "OOMKilled"
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [],
+          "truncated": true
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 395,
+      "output_tokens": 57
+    }
+  },
+  {
+    "case": "bad_image",
+    "repetition": 2,
+    "correct": false,
+    "diagnosis_seconds": 6.658722000007401,
+    "recovery_seconds": 17.091991200009943,
+    "prompt_tokens": 394,
+    "output_tokens": 55,
+    "cleanup": true,
+    "failure": "",
+    "report": {
+      "outcome": "hypothesis",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "hypothesis",
+        "hypothesis": "payment service is terminated due to image not being pulled",
+        "evidence_ids": [
+          "e1"
+        ],
+        "uncertainty": "limitations",
+        "cause": "unknown"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-abc80ffb3719e",
+          "records": [
+            {
+              "name": "eval-abc80ffb3719e",
+              "phase": "Pending",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": false,
+                  "restarts": 0,
+                  "waiting_reason": "ErrImageNeverPull",
+                  "terminated_reason": ""
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [],
+          "truncated": true
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 394,
+      "output_tokens": 55
+    }
+  },
+  {
+    "case": "db_pool_exhaustion",
+    "repetition": 2,
+    "correct": false,
+    "diagnosis_seconds": 11.235503799995058,
+    "recovery_seconds": 25.0218809999933,
+    "prompt_tokens": 1007,
+    "output_tokens": 64,
+    "cleanup": true,
+    "failure": "",
+    "report": {
+      "outcome": "hypothesis",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "hypothesis",
+        "hypothesis": "The incident is caused by a database connection pool acquisition timeout.",
+        "evidence_ids": [
+          "e1",
+          "e2",
+          "e3"
+        ],
+        "uncertainty": "limitations",
+        "cause": "unknown"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-a30869a9f5330",
+          "records": [
+            {
+              "name": "eval-a30869a9f5330",
+              "phase": "Running",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": true,
+                  "restarts": 0,
+                  "waiting_reason": "",
+                  "terminated_reason": ""
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [
+            {
+              "name": "eval-a30869a9f5330.18efd3902fa72e4f",
+              "type": "Normal",
+              "reason": "Scheduled",
+              "message": "Successfully assigned platform-aiops/eval-a30869a9f5330 to platform-aiops-task02-control-plane",
+              "object": "eval-a30869a9f5330"
+            },
+            {
+              "name": "eval-a30869a9f5330.18efd3904fb67e8f",
+              "type": "Normal",
+              "reason": "Pulled",
+              "message": "Container image \"docker.io/library/platform-aiops-demo@sha256:a8908e7b9014c19c309764789df22f0ba740cc6b0706da6f70f078bcb4748eb1\" already present on machine and can be accessed by the pod",
+              "object": "eval-a30869a9f5330"
+            },
+            {
+              "name": "eval-a30869a9f5330.18efd390511af6ca",
+              "type": "Normal",
+              "reason": "Created",
+              "message": "Container created",
+              "object": "eval-a30869a9f5330"
+            },
+            {
+              "name": "eval-a30869a9f5330.18efd3905c51ba6a",
+              "type": "Normal",
+              "reason": "Started",
+              "message": "Container started",
+              "object": "eval-a30869a9f5330"
+            },
+            {
+              "name": "eval-a30869a9f5330.18efd390b9ac833b",
+              "type": "Warning",
+              "reason": "Unhealthy",
+              "message": "Startup probe failed: Get \"http://[REDACTED]:8080/healthz\": dial tcp [REDACTED]:8080: connect: connection refused",
+              "object": "eval-a30869a9f5330"
+            }
+          ],
+          "truncated": true
+        },
+        "e3": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-a30869a9f5330/log",
+          "records": [
+            {
+              "text": "{\"event\": \"request.completed\", \"status\": 503, \"duration_ms\": 50.239, \"message\": \"database connection pool acquisition timed out; capacity=2 active=2\"}\n"
+            }
+          ],
+          "truncated": false
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 1007,
+      "output_tokens": 64
+    }
+  },
+  {
+    "case": "latency_spike",
+    "repetition": 2,
+    "correct": false,
+    "diagnosis_seconds": 7.184349800008931,
+    "recovery_seconds": 20.117476100000204,
+    "prompt_tokens": 494,
+    "output_tokens": 63,
+    "cleanup": true,
+    "failure": "",
+    "report": {
+      "outcome": "hypothesis",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "hypothesis",
+        "hypothesis": "payment service is experiencing a request latency exceeding the budget",
+        "evidence_ids": [
+          "e1",
+          "e2",
+          "e3"
+        ],
+        "uncertainty": "limitations",
+        "cause": "unknown"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-ae1a25322d3ba",
+          "records": [
+            {
+              "name": "eval-ae1a25322d3ba",
+              "phase": "Running",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": true,
+                  "restarts": 0,
+                  "waiting_reason": "",
+                  "terminated_reason": ""
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [],
+          "truncated": true
+        },
+        "e3": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-ae1a25322d3ba/log",
+          "records": [
+            {
+              "text": "{\"event\": \"request.completed\", \"status\": 200, \"duration_ms\": 800.094, \"message\": \"request latency exceeded 200ms budget\"}\n"
+            }
+          ],
+          "truncated": false
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 494,
+      "output_tokens": 63
+    }
+  },
+  {
+    "case": "dns_block",
+    "repetition": 2,
+    "correct": false,
+    "diagnosis_seconds": 5.558778599996003,
+    "recovery_seconds": 17.860638400001335,
+    "prompt_tokens": 498,
+    "output_tokens": 52,
+    "cleanup": true,
+    "failure": "",
+    "report": {
+      "outcome": "hypothesis",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "hypothesis",
+        "hypothesis": "payment service is experiencing DNS resolution failure",
+        "evidence_ids": [
+          "e1"
+        ],
+        "uncertainty": "limitations",
+        "cause": "unknown"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-a30c5c84b6849",
+          "records": [
+            {
+              "name": "eval-a30c5c84b6849",
+              "phase": "Running",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": true,
+                  "restarts": 0,
+                  "waiting_reason": "",
+                  "terminated_reason": ""
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [],
+          "truncated": true
+        },
+        "e3": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-a30c5c84b6849/log",
+          "records": [
+            {
+              "text": "{\"event\": \"request.completed\", \"status\": 503, \"duration_ms\": 1001.131, \"message\": \"DNS resolution failed: temporary name lookup failure\"}\n"
+            }
+          ],
+          "truncated": false
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 498,
+      "output_tokens": 52
+    }
+  }
+]

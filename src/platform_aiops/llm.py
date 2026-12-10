@@ -158,6 +158,8 @@ class Completion(FrozenModel):
     text: str = Field(min_length=1, max_length=16_384)
     provider: str
     cached: bool = False
+    prompt_tokens: int | None = Field(default=None, ge=0, le=1_000_000)
+    output_tokens: int | None = Field(default=None, ge=0, le=1_000_000)
 
 
 class GatewayError(Exception):
@@ -264,6 +266,8 @@ class OllamaResponse(BaseModel):
     model: str
     response: str = Field(min_length=1, max_length=16_384)
     done: bool
+    prompt_eval_count: int | None = Field(default=None, ge=0, le=1_000_000)
+    eval_count: int | None = Field(default=None, ge=0, le=1_000_000)
 
     @model_validator(mode="after")
     def check_done(self) -> OllamaResponse:
@@ -293,7 +297,7 @@ class OpenAIResponse(BaseModel):
     choices: list[Choice] = Field(min_length=1, max_length=1)
 
 
-def invoke(provider: Provider, prompt: Prompt) -> str:
+def invoke(provider: Provider, prompt: Prompt) -> Completion:
     if provider.kind == "ollama":
         body = {
             "model": provider.model,
@@ -342,11 +346,16 @@ def invoke(provider: Provider, prompt: Prompt) -> str:
         result = OllamaResponse.model_validate_json(raw)
         if result.model != provider.model:
             raise ValueError("model mismatch")
-        return result.response
+        return Completion(
+            text=result.response,
+            provider=provider.name,
+            prompt_tokens=result.prompt_eval_count,
+            output_tokens=result.eval_count,
+        )
     remote = OpenAIResponse.model_validate_json(raw)
     if remote.model != provider.model:
         raise ValueError("model mismatch")
-    return remote.choices[0].message.content
+    return Completion(text=remote.choices[0].message.content, provider=provider.name)
 
 
 class Gateway:
@@ -407,7 +416,9 @@ class Gateway:
                 self._cache_size -= self._cache.pop(expired)[2]
             if key in self._cache:
                 self._cache.move_to_end(key)
-                return self._cache[key][1].model_copy(update={"cached": True})
+                return self._cache[key][1].model_copy(
+                    update={"cached": True, "prompt_tokens": None, "output_tokens": None}
+                )
             units = (
                 len(safe.text.encode("utf-8"))
                 + len((safe.response_schema or "").encode("utf-8"))
@@ -427,9 +438,15 @@ class Gateway:
                 self._total[0] += 1
                 self._total[1] += units
                 try:
-                    output = self._redact(invoke(provider, safe))
+                    generated = invoke(provider, safe)
+                    output = self._redact(generated.text)
                     output.encode("utf-8")
-                    result = Completion(text=output, provider=provider.name)
+                    result = Completion(
+                        text=output,
+                        provider=provider.name,
+                        prompt_tokens=generated.prompt_tokens,
+                        output_tokens=generated.output_tokens,
+                    )
                 except (OSError, ValueError, KeyError, RuntimeError, EOFError):
                     LOG.info("llm.attempt", provider=provider.name, outcome="failed")
                     continue

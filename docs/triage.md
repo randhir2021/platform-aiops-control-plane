@@ -56,7 +56,8 @@ evaluation. API bodies are capped at 64 KiB, headers at 8 KiB, chunks at 1024,
 list pages at 50 objects, and encoded projected evidence at 24,000 bytes. There
 are no pagination/retry loops. Continuation tokens and byte-limited logs mark
 evidence as truncated. Pod output includes only validated routing name, phase,
-and up to ten container names/readiness/restart counts. Pod specs, environment
+and up to ten container names/readiness/restart counts and waiting/termination
+reasons. Pod specs, environment
 values, labels and annotations never enter evidence. Event messages and logs
 are untrusted text. Pattern redaction and exact triage-token removal occur
 before MCP return. Validated Kubernetes routing names are preserved because
@@ -122,3 +123,13 @@ are saved under `.cache/local/task04/acceptance.json`; no bearer token is saved.
 Remove only `deploy/triage/rbac.yaml` using the explicit project kubeconfig to
 revoke this identity's access, and stop owned local test processes. Existing
 workloads/telemetry remain intact. Never use `down-local` merely to remove triage.
+
+TASK-06 adds optional validated `Incident.pod_name` for a trusted caller to select
+one Pod within the same fixed scope. The finite plan becomes get Pod, list/filter
+events and, if ready, read the allowlisted service container's five-line log. It
+does not expose selectors or new tool/RBAC verbs to the model. New completions
+must classify `cause` using the same full enum for every incident; older saved
+reports deserialize missing cause as `unknown`. Citation/JSON validation remains
+mandatory. Reports optionally carry provider-reported prompt/output token counts.
+The [evaluation operator](evaluation.md) owns fault lifecycle and scoring, while
+the RCA library remains an observer.

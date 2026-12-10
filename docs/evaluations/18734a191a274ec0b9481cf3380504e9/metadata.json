@@ -1,0 +1,11 @@
+{
+  "run_id": "18734a191a274ec0b9481cf3380504e9",
+  "started_utc": "2026-12-10T07:12:21.465518+00:00",
+  "repetitions": 2,
+  "source_head": "dc436edc7258c7560a1d4164400c6dea9cf9196e",
+  "dirty": true,
+  "image": "docker.io/library/platform-aiops-demo@sha256:c7720a818ba946fa64f4a5cef68acd3d6aba145819a4e7aa9357d88de12f6261",
+  "model": "qwen2.5:0.5b",
+  "model_digest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+  "preserved": true
+}

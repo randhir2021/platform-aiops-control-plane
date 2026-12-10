@@ -32,7 +32,9 @@ def test_rca_uses_existing_gateway_and_cites_only_observed_evidence() -> None:
             uncertainty="One synthetic observation",
         )
     )
-    with patch("platform_aiops.llm.invoke", return_value=output) as invoke:
+    with patch(
+        "platform_aiops.llm.invoke", return_value=Completion(text=output, provider="local")
+    ) as invoke:
         report = analyze(gateway, "a", Incident(service="payment"), evidence())
         cached = analyze(gateway, "a", Incident(service="payment"), evidence())
     assert report.outcome == "hypothesis"
@@ -113,7 +115,9 @@ def test_gateway_json_mode_is_sent_on_wire_and_has_a_separate_cache_key() -> Non
         gateway = rca.Gateway(policy(providers=(provider(endpoint=endpoint),)))
         gateway.complete("a", rca.Prompt(text="JSON test", response_format="json"))
         assert json.loads(received[0].split(b"\r\n\r\n")[1])["format"] == "json"
-    with patch("platform_aiops.llm.invoke", return_value="text") as invoke:
+    with patch(
+        "platform_aiops.llm.invoke", return_value=Completion(text="text", provider="local")
+    ) as invoke:
         gateway.complete("a", rca.Prompt(text="JSON test"))
         assert invoke.call_count == 1
 
@@ -133,7 +137,9 @@ def test_schema_is_forwarded_charged_and_separates_cache() -> None:
         assert payload["format"] == json.loads(schema)
         assert gateway._usage["a"] == [1, len(b"test") + len(schema.encode()) + 128]
         assert gateway.complete("a", prompt).cached
-    with patch("platform_aiops.llm.invoke", return_value="{}") as invoke:
+    with patch(
+        "platform_aiops.llm.invoke", return_value=Completion(text="{}", provider="local")
+    ) as invoke:
         gateway.complete("a", rca.Prompt(text="test", response_format="json"))
         assert invoke.call_count == 1
 
