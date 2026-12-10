@@ -1,0 +1,208 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: task07-service-stack
+spec:
+  compositeTypeRef:
+    apiVersion: platform.aiops.dev/v1alpha1
+    kind: ServiceStack
+  mode: Pipeline
+  pipeline:
+    - step: service-db-cache
+      functionRef:
+        name: task07-patch-and-transform
+      input:
+        apiVersion: pt.fn.crossplane.io/v1beta1
+        kind: Resources
+        resources:
+          - name: service-deployment
+            base:
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata: {}
+              spec:
+                replicas: 1
+                selector:
+                  matchLabels:
+                    app: task07-service
+                template:
+                  metadata:
+                    labels:
+                      app: task07-service
+                  spec:
+                    automountServiceAccountToken: false
+                    securityContext:
+                      runAsNonRoot: true
+                      runAsUser: 65532
+                      runAsGroup: 65532
+                      seccompProfile:
+                        type: RuntimeDefault
+                    containers:
+                      - name: service
+                        imagePullPolicy: IfNotPresent
+                        command:
+                          - python
+                          - -m
+                          - platform_aiops.canary_demo
+                        ports:
+                          - containerPort: 8080
+                        env:
+                          - name: SERVICE_NAME
+                            value: payment
+                        securityContext:
+                          allowPrivilegeEscalation: false
+                          readOnlyRootFilesystem: true
+                          capabilities:
+                            drop:
+                              - ALL
+                        resources:
+                          requests:
+                            cpu: 5m
+                            memory: 32Mi
+                          limits:
+                            cpu: 100m
+                            memory: 64Mi
+                        readinessProbe:
+                          httpGet:
+                            path: /healthz
+                            port: 8080
+                          periodSeconds: 2
+                        livenessProbe:
+                          httpGet:
+                            path: /healthz
+                            port: 8080
+                          periodSeconds: 10
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: metadata.namespace
+                policy:
+                  fromFieldPath: Required
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: metadata.name
+                transforms:
+                  - type: string
+                    string:
+                      type: Format
+                      fmt: '%s-service-deployment'
+                policy:
+                  fromFieldPath: Required
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.image
+                toFieldPath: spec.template.spec.containers[0].image
+                policy:
+                  fromFieldPath: Required
+          - name: service
+            base:
+              apiVersion: v1
+              kind: Service
+              metadata: {}
+              spec:
+                selector:
+                  app: task07-service
+                ports:
+                  - port: 8080
+                    targetPort: 8080
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: metadata.namespace
+                policy:
+                  fromFieldPath: Required
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: metadata.name
+                transforms:
+                  - type: string
+                    string:
+                      type: Format
+                      fmt: '%s-service'
+                policy:
+                  fromFieldPath: Required
+          - name: database
+            base:
+              apiVersion: rds.aws.m.upbound.io/v1beta1
+              kind: Instance
+              metadata:
+                annotations:
+                  crossplane.io/paused: 'true'
+              spec:
+                managementPolicies:
+                  - Observe
+                providerConfigRef:
+                  kind: ProviderConfig
+                  name: task07-disabled
+                forProvider:
+                  region: ap-south-1
+                  engine: postgres
+                  instanceClass: db.t4g.micro
+                  allocatedStorage: 20
+                  storageEncrypted: true
+                  manageMasterUserPassword: true
+                  username: platformadmin
+                  publiclyAccessible: false
+                  skipFinalSnapshot: false
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: metadata.namespace
+                policy:
+                  fromFieldPath: Required
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: metadata.name
+                transforms:
+                  - type: string
+                    string:
+                      type: Format
+                      fmt: '%s-database'
+                policy:
+                  fromFieldPath: Required
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.tags
+                toFieldPath: spec.forProvider.tags
+                policy:
+                  fromFieldPath: Required
+          - name: cache
+            base:
+              apiVersion: elasticache.aws.m.upbound.io/v1beta1
+              kind: ReplicationGroup
+              metadata:
+                annotations:
+                  crossplane.io/paused: 'true'
+              spec:
+                managementPolicies:
+                  - Observe
+                providerConfigRef:
+                  kind: ProviderConfig
+                  name: task07-disabled
+                forProvider:
+                  region: ap-south-1
+                  description: TASK07 render-only cache
+                  engine: redis
+                  nodeType: cache.t4g.micro
+                  numCacheClusters: 1
+                  atRestEncryptionEnabled: 'true'
+                  transitEncryptionEnabled: true
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: metadata.namespace
+                policy:
+                  fromFieldPath: Required
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: metadata.name
+                transforms:
+                  - type: string
+                    string:
+                      type: Format
+                      fmt: '%s-cache'
+                policy:
+                  fromFieldPath: Required
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.tags
+                toFieldPath: spec.forProvider.tags
+                policy:
+                  fromFieldPath: Required

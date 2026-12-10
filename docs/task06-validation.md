@@ -8,8 +8,10 @@ not start. TASK-05's publication exception does not authorize this release.
 
 **Current local acceptance: PASS, 9/10 (90%).** The approved 3B/compact-profile
 run completed all ten trials, counted one provider deadline failure as incorrect,
-and verified cleanup and workload preservation. PR #7 remains subject to GitHub
-checks and the original review-age hold; it has not merged.
+and verified cleanup and workload preservation. PR #7 subsequently squash-merged
+at `9a3306e69c82197cbf6fa38a3ef4fb8bfbc61c56` on 10 December 2026,
+after successful GitHub validation and the user's explicit immediate-merge
+exception. The exception was consumed by TASK-06; post-merge main CI passed.
 
 The initial 0.5B checkpoint did not meet accuracy acceptance; its best run was 2/10. All five faults actually
 ran through the existing MCP child and cached local model, with deterministic
@@ -215,7 +217,8 @@ sample is small and in development; future evidence/load may yield a different
 rate. No production accuracy, autonomous MTTR or causal quality of every word of
 model prose is inferred. The original approximately 60s RCA bound and all
 security/citation/scoring gates remain in force. Normal GitHub validation on the
-published head and the 24h review age are still required before merge.
+published head was required before merge. The later explicit TASK-06-only user
+exception waived review age; it did not waive checks or authorize later releases.
 
 After acceptance, the renewed triage identity again received all twelve actual
 Kubernetes 403 denials and passed the application-denial checks. Final reads

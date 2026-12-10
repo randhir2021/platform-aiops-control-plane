@@ -1,0 +1,49 @@
+apiVersion: apiextensions.crossplane.io/v2
+kind: CompositeResourceDefinition
+metadata:
+  name: servicestacks.platform.aiops.dev
+spec:
+  scope: Namespaced
+  group: platform.aiops.dev
+  names:
+    kind: ServiceStack
+    plural: servicestacks
+  defaultCompositionRef:
+    name: task07-service-stack
+  versions:
+    - name: v1alpha1
+      served: true
+      referenceable: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required:
+                - image
+                - tags
+              properties:
+                image:
+                  type: string
+                  pattern: ^docker.io/library/platform-aiops-demo@sha256:[a-f0-9]{64}$
+                tags:
+                  type: object
+                  required:
+                    - owner
+                    - repository
+                    - pr
+                    - expires
+                  properties:
+                    owner:
+                      type: string
+                      minLength: 1
+                    repository:
+                      type: string
+                      minLength: 1
+                    pr:
+                      type: string
+                      minLength: 1
+                    expires:
+                      type: string
+                      minLength: 1

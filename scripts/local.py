@@ -26,7 +26,13 @@ APP_TAG = "docker.io/library/platform-aiops-demo:task02"
 
 def run(command: list[str], *, data: str | None = None) -> str:
     result = subprocess.run(  # noqa: S603
-        command, cwd=ROOT, input=data, text=True, stdout=subprocess.PIPE, check=True
+        command,
+        cwd=ROOT,
+        input=data,
+        text=True,
+        encoding="utf-8",
+        stdout=subprocess.PIPE,
+        check=True,
     )
     return result.stdout.strip()
 

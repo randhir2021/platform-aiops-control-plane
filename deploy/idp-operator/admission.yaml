@@ -1,0 +1,75 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: task07-preview-boundary
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - ''
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - DELETE
+        resources:
+          - namespaces
+        scope: Cluster
+  matchConditions:
+    - name: lifecycle-identity
+      expression: request.userInfo.username == 'system:serviceaccount:platform-preview-system:preview-lifecycle'
+  variables:
+    - name: m
+      expression: 'request.operation == ''DELETE'' ? oldObject.metadata : object.metadata'
+  validations:
+    - expression: |-
+        has(variables.m.labels) && ['platform.aiops.dev/pr',
+        'platform.aiops.dev/owner', 'platform.aiops.dev/repository',
+        'pod-security.kubernetes.io/enforce',
+        'pod-security.kubernetes.io/enforce-version'].all(k, k in variables.m.labels)
+        && (variables.m.name == 'task07-pr-' +
+        variables.m.labels['platform.aiops.dev/pr'] &&
+        variables.m.labels['platform.aiops.dev/pr'].matches('^[1-9][0-9]{0,8}$'))
+      message: Only exact PR namespace names are allowed.
+      reason: Forbidden
+    - expression: |-
+        has(variables.m.labels) && ['platform.aiops.dev/pr',
+        'platform.aiops.dev/owner', 'platform.aiops.dev/repository',
+        'pod-security.kubernetes.io/enforce',
+        'pod-security.kubernetes.io/enforce-version'].all(k, k in variables.m.labels)
+        && (variables.m.labels['platform.aiops.dev/owner'] == 'platform-aiops-task07'
+        && variables.m.labels['platform.aiops.dev/repository'] ==
+        'platform-aiops-control-plane')
+      message: Repository ownership is required.
+      reason: Forbidden
+    - expression: |-
+        has(variables.m.labels) && ['platform.aiops.dev/pr',
+        'platform.aiops.dev/owner', 'platform.aiops.dev/repository',
+        'pod-security.kubernetes.io/enforce',
+        'pod-security.kubernetes.io/enforce-version'].all(k, k in variables.m.labels)
+        && (variables.m.labels['pod-security.kubernetes.io/enforce'] == 'restricted'
+        && variables.m.labels['pod-security.kubernetes.io/enforce-version'] ==
+        'v1.35')
+      message: Restricted Pod Security is required.
+      reason: Forbidden
+    - expression: |-
+        has(variables.m.annotations) && ['platform.aiops.dev/created',
+        'platform.aiops.dev/expires'].all(k, k in variables.m.annotations) &&
+        (timestamp(variables.m.annotations['platform.aiops.dev/expires']) -
+        timestamp(variables.m.annotations['platform.aiops.dev/created']) >=
+        duration('5s') &&
+        timestamp(variables.m.annotations['platform.aiops.dev/expires']) -
+        timestamp(variables.m.annotations['platform.aiops.dev/created']) <=
+        duration('86400s'))
+      message: A bounded lifetime is required.
+      reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: task07-preview-boundary
+spec:
+  policyName: task07-preview-boundary
+  validationActions:
+    - Deny

@@ -1,12 +1,15 @@
 # Platform AIOps Control Plane
 
 A local-first DevOps portfolio demonstrating policy-gated AI assistance, read-only
-incident triage, and reviewed GitOps delivery. **Current scope: TASK-06 local
-fault-evaluation harness; live classification acceptance passed at 9/10 (90%).** TASK-05 merged in
+incident triage, and reviewed GitOps delivery. **Current scope: TASK-07 local
+Crossplane plans and owned ephemeral namespace reservations.** TASK-06 merged in
+PR #7 with live classification acceptance at 9/10 (90%). TASK-05 merged in
 PR #6. Three instrumented sample services, local observability, a bounded LLM
 gateway, scoped MCP/RCA and policy-gated canaries remain included. See
 [evaluation contracts](docs/evaluation.md), [actual TASK-06 validation](docs/task06-validation.md),
 [GitOps contracts](docs/gitops.md) and [triage contracts](docs/triage.md).
+TASK-07 renders service/DB/cache plans without cloud provisioning; see
+[IDP contract](docs/idp.md) and [actual validation](docs/task07-validation.md).
 
 ## Quick start
 
@@ -27,7 +30,7 @@ SHA-256 verified. No root permissions or cloud account are required. See
 
 On Windows, activate a Python 3.13 virtual environment, install
 `requirements-dev.txt`, run `python -m pip install --no-deps -e .`, then
-`python scripts/bootstrap.py`. Without Make, use `python scripts/check.py lint`,
+`python scripts/bootstrap.py`, then `python -m scripts.idp_prepare`. Without Make, use `python scripts/check.py lint`,
 `security`, and `test`.
 
 After local Docker/WSL and GNU Make setup, Windows PowerShell can use
@@ -58,6 +61,11 @@ kubectl/KinD, and Docker Desktop. It restores PATH after each invocation.
 | `make eval-prepare` | Build, offline-scan and import the disposable fault fixture by digest |
 | `make eval` | Run five real faults twice through MCP/Ollama; export a measured scorecard |
 | `make eval-cleanup` | Recover the exact recorded evaluation Pod after an interrupted run |
+| `make idp-prepare` | Prepare checksum-locked Crossplane/Kyverno tools and CRDs |
+| `make idp-images` | Pull immutable render images and enforce fresh offline image scans |
+| `make idp-render` | Actual Crossplane rendering, strict offline schemas and Kyverno |
+| `make idp-smoke` | Operator-only namespace RBAC/admission/TTL acceptance and cleanup |
+| `make idp-reap` | Reap expired owned namespaces using injected lifecycle identity |
 
 The demo needs a running x86-64 Linux Docker engine, Bash, GNU Make, kubectl
 1.34–1.36, and the pinned KinD tool installed by bootstrap. Nothing creates cloud
@@ -139,8 +147,8 @@ triage never receives secrets, exec, wildcard permissions, or write verbs.
 | TASK-03 | LLM gateway, budgets, cache, PII redaction, Ollama fallback | Merged in PR #4 |
 | TASK-04 | Read-only MCP, RBAC, bounded structured RCA | Merged in PR #5 |
 | TASK-05 | GitOps PR agent, canary policies, supply-chain verification | Merged in PR #6; local acceptance passed |
-| TASK-06 | Five fault scenarios, measured RCA/MTTR/token scorecard | PR #7 open; local 9/10 acceptance passed; review/merge pending |
-| TASK-07 | Optional Crossplane self-service and ephemeral environments | Later |
+| TASK-06 | Five fault scenarios, measured RCA/MTTR/token scorecard | Merged in PR #7; 9/10 local benchmark |
+| TASK-07 | Optional Crossplane self-service and ephemeral environments | Local Crossplane rendering and owned-namespace TTL acceptance passed |
 | TASK-08 | Optional right-sizing, autoscaling, dry-run resource reaper | Later |
 
 See [AGENTS.md](AGENTS.md), [SECURITY.md](SECURITY.md), and the

@@ -23,3 +23,19 @@ The source projects' license texts are retained in `licenses/`.
 TASK-06 adds `pod-v1.json` from that same immutable upstream commit. SHA-256:
 `ab3eec94c85e6b166a62312ddb919fb747a53d1f5701a77befb17419361b52b0`.
 All six evaluation Pod variants are validated offline with strict schemas.
+
+TASK-07 adds Crossplane v2.5.0 XRD v2, Composition v1 and Function v1, plus
+provider-upjet-aws v2.10.0 namespaced RDS Instance and ElastiCache ReplicationGroup
+v1beta1 schemas. Official URLs/SHA-256 are in `scripts/idp.lock.json`;
+`python -m scripts.idp_prepare --schemas` verifies inputs and derives strict
+standalone schemas. The local ServiceStack schema combines the checked-in XRD
+with the explicit Crossplane render fields (composition/resource references and
+conditions); unknown typed spec fields fail. Composition function input is an
+upstream preserved object; the actual composed resources are independently
+validated by `make idp-render` rather than pretending that free-form input has
+already been validated. Upstream license texts are retained in `licenses/`.
+
+ClusterRole/Binding and ValidatingAdmissionPolicy/Binding schemas come from the
+same immutable Kubernetes 1.35.0 commit above. Exact URLs/checksums are recorded
+in `scripts/idp-native-schemas.lock.json`. No remote fallback or missing-schema
+exemption is used.

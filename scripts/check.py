@@ -38,6 +38,7 @@ def commands(gate: str) -> list[list[str]]:
                 ["gitleaks", "dir", "--redact", "--no-banner", "."],
                 ["gitleaks", "git", "--redact", "--no-banner", "--log-opts=--all", "."],
                 ["opa", "test", "policies/", "--verbose"],
+                ["kyverno", "test", "tests/fixtures/idp", "--require-tests"],
                 [python, "-m", "scripts.manifests", "--schema-fixture"],
                 [python, "-m", "scripts.eval_local", "--schema-fixture"],
                 [

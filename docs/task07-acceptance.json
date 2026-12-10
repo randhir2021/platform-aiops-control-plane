@@ -1,0 +1,46 @@
+{
+  "passed": [
+    "seven real admission/RBAC 403 denials",
+    "real wrong-UID deletion conflict",
+    "idempotent create without TTL extension",
+    "expired namespace actually removed; active preserved",
+    "original seven deployments and Argo desired state preserved"
+  ],
+  "cloud_provisioned": false,
+  "github_actions_executed": false,
+  "remaining_smoke_namespaces": 0,
+  "task": "TASK-07",
+  "date_ist": "2026-12-10",
+  "base_commit": "9a3306e69c82197cbf6fa38a3ef4fb8bfbc61c56",
+  "publication": "held-local-only",
+  "rendered_resources": 5,
+  "offline_schema_resources": 51,
+  "policy_test_cases": 33,
+  "image_scans": {
+    "function": {
+      "reference": "xpkg.crossplane.io/crossplane-contrib/function-patch-and-transform@sha256:66a95d9bda6639278b8cb65eeb6ae56a4514655cd28908b14ff24dddbaf821aa",
+      "report_sha256": "a9bbed9dc28518c7e6042935009cb1277447a5225b24b810b7624f42bef80306",
+      "targets": [
+        {
+          "type": "debian",
+          "high_critical": 0
+        },
+        {
+          "type": "gobinary",
+          "high_critical": 0
+        }
+      ]
+    },
+    "renderer": {
+      "reference": "crossplane/crossplane@sha256:c94d330a1a9db1d407ee3d8f163d8ac3bd9ae0872a3fa3e81381575fe6e05957",
+      "report_sha256": "226cded82f6d7624df23241b5b310b6590b39789f18f260d7ff2e84dfada7d92",
+      "targets": [
+        {
+          "type": "gobinary",
+          "high_critical": 0
+        }
+      ]
+    }
+  },
+  "scanner_updated_at": "2026-12-09T01:22:29.458653649Z"
+}
