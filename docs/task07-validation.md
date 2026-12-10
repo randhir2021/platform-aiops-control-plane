@@ -35,7 +35,7 @@ Final required gates passed:
 - `make security`: working-tree/history Gitleaks, 10/10 OPA tests, 33 native
   Kyverno test cases, 51/51 strict offline Kubernetes resources, and Trivy
   configuration/filesystem scans with zero HIGH/CRITICAL findings.
-- `make test`: **337 passed**. Coverage is reported as 60% across source and
+- `make test`: **338 passed**. Coverage is reported as 60% across source and
   operator scripts; the real acceptance is executed separately, outside pytest.
   There is no fabricated 90% coverage claim or new coverage threshold.
 
@@ -101,7 +101,8 @@ oversized inputs, HTTP 301/401/403/404/429/500 errors, open/closed/scheduled rou
 and failure before creation when rendering is rejected. They did **not** create
 a GitHub PR, call the live GitHub API, execute hosted Actions or provision a runner.
 The Actions YAML is checked in for review, with operator opt-in disabled by default.
-Linux/hosted CI execution has not been observed for this unpublished branch.
+Hosted Linux CI had not run at the initial checkpoint; the subsequent PR #8
+run and discovered portability issue are recorded below.
 
 The live environment is an empty namespace reservation plus real validated cloud
 plans, not a running service/database/cache preview stack. No cloud teardown,
@@ -125,3 +126,15 @@ publication/review timing for this release. It does not waive technical/security
 checks or repository protection, enable auto-merge, activate the preview runner,
 authorize cloud provisioning or start TASK-08. The PR records the actual CI and
 merge outcome; the local evidence above remains the pre-publication record.
+
+## PR #8 Linux CI portability correction
+
+The first hosted run passed lint, security and all 337 original regression tests,
+then failed `make idp-images` because standalone Make targets could not resolve
+the installed `trivy` binary on PATH. No security gate was skipped or waived.
+The shared local command launcher now prepends the repository tool directory and
+resolves executables explicitly, matching the existing check runner on both
+Windows and Linux. A real native-tool regression starts with an empty PATH and
+proves the pinned validator still resolves. Local image/render/live TTL acceptance
+and lint/security/test gates were rerun with 338 tests. Hosted CI must pass on
+the corrected head before merge; the PR is the release-outcome record.

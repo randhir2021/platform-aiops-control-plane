@@ -34,6 +34,11 @@ def test_native_utf8_output_is_decoded_explicitly() -> None:
     )
 
 
+def test_native_tools_resolve_without_wrapper_path(monkeypatch: Any) -> None:
+    monkeypatch.setenv("PATH", "")
+    assert run(["kubeconform", "-v"]).startswith("v")
+
+
 class FixtureAPI:
     def __init__(self, docs: list[dict[str, Any]]) -> None:
         self.docs = copy.deepcopy(docs)

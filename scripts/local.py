@@ -25,9 +25,13 @@ APP_TAG = "docker.io/library/platform-aiops-demo:task02"
 
 
 def run(command: list[str], *, data: str | None = None) -> str:
+    env = os.environ.copy()
+    env["PATH"] = str(ROOT / ".tools/bin") + os.pathsep + env.get("PATH", "")
+    executable = shutil.which(command[0], path=env["PATH"]) or command[0]
     result = subprocess.run(  # noqa: S603
-        command,
+        [executable, *command[1:]],
         cwd=ROOT,
+        env=env,
         input=data,
         text=True,
         encoding="utf-8",
