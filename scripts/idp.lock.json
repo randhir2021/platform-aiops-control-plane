@@ -1,0 +1,22 @@
+{
+  "rds": {
+    "url": "https://raw.githubusercontent.com/crossplane-contrib/provider-upjet-aws/v2.10.0/package/crds/rds.aws.m.upbound.io_instances.yaml",
+    "sha256": "30f64e418607d0d108accfff0cb8e9759b535a46820df764b7a8e61f73f9611a"
+  },
+  "cache": {
+    "url": "https://raw.githubusercontent.com/crossplane-contrib/provider-upjet-aws/v2.10.0/package/crds/elasticache.aws.m.upbound.io_replicationgroups.yaml",
+    "sha256": "611f18912c62ef8646d3dd615b69dc793ec5a8dd32caff4695e2d1f4ee1a6868"
+  },
+  "xrd": {
+    "url": "https://raw.githubusercontent.com/crossplane/crossplane/v2.5.0/cluster/crds/apiextensions.crossplane.io_compositeresourcedefinitions.yaml",
+    "sha256": "9888f2d756a2ce62b4fabdca885020b7b102eaea49991a910c389abd21001633"
+  },
+  "composition": {
+    "url": "https://raw.githubusercontent.com/crossplane/crossplane/v2.5.0/cluster/crds/apiextensions.crossplane.io_compositions.yaml",
+    "sha256": "5e3fb2dd9857090f976ed282d7f7c1f36d5687b39a95e051b2751c4f5ff901bb"
+  },
+  "function": {
+    "url": "https://raw.githubusercontent.com/crossplane/crossplane/v2.5.0/cluster/crds/pkg.crossplane.io_functions.yaml",
+    "sha256": "2ca2daa0ef14002d7523c33e1ccfc9eb5f284e9a799f707949551eb4aef9ce4c"
+  }
+}

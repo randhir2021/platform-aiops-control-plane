@@ -1,0 +1,6 @@
+apiVersion: platform.aiops.dev/v1alpha1
+kind: Platform
+name: preview-demo
+owner: platform-team
+ttlSeconds: 3600
+image: docker.io/library/platform-aiops-demo@sha256:b37186eae651cbbb162a716a3b02e18c4e396cfbfdf04d3f56c79d317a30f7d4

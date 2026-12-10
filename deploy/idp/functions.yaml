@@ -1,0 +1,10 @@
+apiVersion: pkg.crossplane.io/v1
+kind: Function
+metadata:
+  name: task07-patch-and-transform
+  annotations:
+    render.crossplane.io/runtime-docker-pull-policy: Never
+spec:
+  package: "xpkg.crossplane.io/crossplane-contrib/function-patch-and-transform@sha256:\
+    66a95d9bda6639278b8cb65eeb6ae56a4514655cd28908b14ff24dddbaf821aa"
+  packagePullPolicy: Never

@@ -55,3 +55,19 @@ eval:
 
 eval-cleanup:
 	$(PYTHON) -m scripts.eval_local --cleanup
+
+.PHONY: idp-prepare idp-images idp-render idp-smoke idp-reap
+idp-prepare:
+	$(PYTHON) -m scripts.idp_prepare
+
+idp-images:
+	$(PYTHON) -m scripts.idp_images
+
+idp-render:
+	$(PYTHON) -m scripts.idp_render
+
+idp-smoke:
+	$(PYTHON) -m scripts.idp_smoke
+
+idp-reap:
+	$(PYTHON) -m scripts.preview

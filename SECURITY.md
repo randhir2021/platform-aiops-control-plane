@@ -84,3 +84,22 @@ recovery; never delete the namespace or broad label sets to clean up a test.
 Fixture environment/ground truth cannot enter model evidence. Count unknowns,
 errors and missing trials as failures; retain actual failed runs. Read
 [the evaluation contract](docs/evaluation.md) before running fault injection.
+
+## TASK-07 IDP boundary
+
+`platform.yaml` is bounded data, never executable code or authority. Crossplane
+rendering and native Kyverno tests run locally; cloud plans remain paused and
+observation-only with no installed provider/credentials. No claim of local disk
+encryption or running managed services follows from compliant plans.
+
+Only a separate trusted lifecycle identity may create/delete exact owned PR
+namespace reservations. Native admission independently enforces name/ownership,
+restricted Pod Security and bounded lifetime. It has no Pod/Secret/exec/patch or
+finalizer authority. Existing agents receive no additional grants. Deletes bind
+UID and resourceVersion; malformed inventory, pagination and conflicts fail closed.
+Deletion requested/pending is not proof of absence or cloud teardown.
+
+The optional Actions workflow is disabled until operator opt-in and uses protected
+base code, read-only GitHub access and a dedicated runner with projected lifecycle
+credentials. It never checks out PR code. Operator/runner/Docker trust and residual
+namespace denial-of-service risk remain explicit in [ADR-010](docs/adr/010-render-only-crossplane-owned-previews.md).

@@ -1,0 +1,62 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: task07-encryption-and-tags
+spec:
+  matchConditions:
+    - name: task07-reservations-only
+      expression: "object.metadata.namespace.matches('^task07-pr-[1-9][0-9]{0,8}$')"
+  validationActions:
+    - Deny
+  failurePolicy: Fail
+  evaluation:
+    admission:
+      enabled: true
+    background:
+      enabled: false
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - rds.aws.m.upbound.io
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - instances
+      - apiGroups:
+          - elasticache.aws.m.upbound.io
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - replicationgroups
+  validations:
+    - message: Mandatory encryption at rest and in transit.
+      expression: |-
+        object.kind == 'Instance' ? (has(object.spec.forProvider.storageEncrypted) &&
+        object.spec.forProvider.storageEncrypted == true &&
+        object.spec.forProvider.publiclyAccessible == false &&
+        object.spec.forProvider.manageMasterUserPassword == true) :
+        (has(object.spec.forProvider.atRestEncryptionEnabled) &&
+        object.spec.forProvider.atRestEncryptionEnabled == 'true' &&
+        object.spec.forProvider.transitEncryptionEnabled == true)
+    - message: Mandatory owner, repository, PR and expiry tags.
+      expression: |-
+        has(object.spec.forProvider.tags) && ['owner', 'repository', 'pr',
+        'expires'].all(k, k in object.spec.forProvider.tags &&
+        object.spec.forProvider.tags[k] != '') && object.spec.forProvider.tags.owner
+        == 'platform-team' && object.spec.forProvider.tags.repository ==
+        'randhir2021/platform-aiops-control-plane' &&
+        object.spec.forProvider.tags.pr.matches('^[1-9][0-9]{0,8}$') &&
+        timestamp(object.spec.forProvider.tags.expires) >
+        timestamp('2020-01-01T00:00:00Z')
+    - message: Local plans must remain paused and observation-only.
+      expression: |-
+        object.metadata.annotations['crossplane.io/paused'] == 'true' &&
+        object.spec.managementPolicies == ['Observe'] &&
+        object.spec.providerConfigRef.name == 'task07-disabled' &&
+        object.spec.providerConfigRef.kind == 'ProviderConfig'

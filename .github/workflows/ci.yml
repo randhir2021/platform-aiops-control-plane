@@ -29,3 +29,5 @@ jobs:
         run: make security
       - name: Regression tests and coverage
         run: make test
+      - name: Actual pinned Crossplane render and policy validation
+        run: make idp-images idp-render

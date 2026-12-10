@@ -1,0 +1,914 @@
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: good-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: 'true'
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: unencrypted-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: false
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: missing-encryption-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: plaintext-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: 'true'
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    transitEncryptionEnabled: false
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: missing-owner-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: 'true'
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: empty-owner-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: 'true'
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: ''
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: missing-repository-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: 'true'
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: empty-repository-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: 'true'
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: ''
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: missing-pr-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: 'true'
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      repository: randhir2021/platform-aiops-control-plane
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: empty-pr-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: 'true'
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: ''
+      repository: randhir2021/platform-aiops-control-plane
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: missing-expires-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: 'true'
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: empty-expires-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: 'true'
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: ''
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: unpaused-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'false'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: 'true'
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: actuation-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: 'true'
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - '*'
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: wrong-provider-replicationgroup
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: 'true'
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: good-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: unencrypted-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: false
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: missing-encryption-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: public-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: true
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: password-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: false
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: missing-owner-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: empty-owner-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: ''
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: missing-repository-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: empty-repository-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: ''
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: missing-pr-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: empty-pr-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: ''
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: missing-expires-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: empty-expires-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      expires: ''
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: unpaused-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'false'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: actuation-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - '*'
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: wrong-provider-instance
+  namespace: task07-pr-700001
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - Observe
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+---
+apiVersion: elasticache.aws.m.upbound.io/v1beta1
+kind: ReplicationGroup
+metadata:
+  name: outside-replicationgroup
+  namespace: unrelated-existing-environment
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    atRestEncryptionEnabled: 'true'
+    description: TASK07 render-only cache
+    engine: redis
+    nodeType: cache.t4g.micro
+    numCacheClusters: 1
+    region: ap-south-1
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    transitEncryptionEnabled: true
+  managementPolicies:
+    - '*'
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled
+---
+apiVersion: rds.aws.m.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: outside-instance
+  namespace: unrelated-existing-environment
+  annotations:
+    crossplane.io/paused: 'true'
+spec:
+  forProvider:
+    allocatedStorage: 20
+    engine: postgres
+    instanceClass: db.t4g.micro
+    manageMasterUserPassword: true
+    publiclyAccessible: false
+    region: ap-south-1
+    skipFinalSnapshot: false
+    storageEncrypted: true
+    tags:
+      expires: '2026-12-11T12:00:00Z'
+      owner: platform-team
+      pr: '700001'
+      repository: randhir2021/platform-aiops-control-plane
+    username: platformadmin
+  managementPolicies:
+    - '*'
+  providerConfigRef:
+    kind: ProviderConfig
+    name: task07-disabled

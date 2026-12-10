@@ -1,0 +1,207 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: task07-encryption-and-tags
+policies:
+  - ../../../deploy/idp/guardrails.yaml
+resources:
+  - resources.yaml
+results:
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/good-replicationgroup
+    result: pass
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/unencrypted-replicationgroup
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/missing-encryption-replicationgroup
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/plaintext-replicationgroup
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/missing-owner-replicationgroup
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/empty-owner-replicationgroup
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/missing-repository-replicationgroup
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/empty-repository-replicationgroup
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/missing-pr-replicationgroup
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/empty-pr-replicationgroup
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/missing-expires-replicationgroup
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/empty-expires-replicationgroup
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/unpaused-replicationgroup
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/actuation-replicationgroup
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - task07-pr-700001/wrong-provider-replicationgroup
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/good-instance
+    result: pass
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/unencrypted-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/missing-encryption-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/public-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/password-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/missing-owner-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/empty-owner-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/missing-repository-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/empty-repository-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/missing-pr-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/empty-pr-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/missing-expires-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/empty-expires-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/unpaused-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/actuation-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - task07-pr-700001/wrong-provider-instance
+    result: fail
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: ReplicationGroup
+    resources:
+      - unrelated-existing-environment/outside-replicationgroup
+    result: skip
+  - isValidatingPolicy: true
+    policy: task07-encryption-and-tags
+    kind: Instance
+    resources:
+      - unrelated-existing-environment/outside-instance
+    result: skip

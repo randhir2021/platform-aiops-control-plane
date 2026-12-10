@@ -1,0 +1,18 @@
+{
+  "clusterrole-rbac-v1": {
+    "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/7464e8eb55dab7063a4e6cb6cd6e2ed19f399580/v1.35.0-standalone-strict/clusterrole-rbac-v1.json",
+    "sha256": "0777f91c4fa08bd3989b6db8c59dad0429a63dec8f59e883ff55c947a14d0d5f"
+  },
+  "clusterrolebinding-rbac-v1": {
+    "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/7464e8eb55dab7063a4e6cb6cd6e2ed19f399580/v1.35.0-standalone-strict/clusterrolebinding-rbac-v1.json",
+    "sha256": "e2d0471b444cf7ea4fd69d7eba1b16e06215503bfbc650450c2b6ad9b40f863c"
+  },
+  "validatingadmissionpolicy-admissionregistration-v1": {
+    "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/7464e8eb55dab7063a4e6cb6cd6e2ed19f399580/v1.35.0-standalone-strict/validatingadmissionpolicy-admissionregistration-v1.json",
+    "sha256": "4b8b5f0e0e383363ee248095abe0ba0fd8b79da64d755c68632cbec9617697d9"
+  },
+  "validatingadmissionpolicybinding-admissionregistration-v1": {
+    "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/7464e8eb55dab7063a4e6cb6cd6e2ed19f399580/v1.35.0-standalone-strict/validatingadmissionpolicybinding-admissionregistration-v1.json",
+    "sha256": "a705eb1d0de6d38132435c8df35b33097456012b2cd7d92d685442386d1d5db5"
+  }
+}
