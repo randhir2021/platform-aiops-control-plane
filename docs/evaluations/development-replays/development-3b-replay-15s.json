@@ -1,0 +1,72 @@
+[
+  {
+    "case": "oom_killed",
+    "correct": false,
+    "seconds": 15.011,
+    "report": {
+      "outcome": "failed",
+      "reason": "unavailable",
+      "analysis": null,
+      "evidence": {},
+      "cached": false,
+      "prompt_tokens": null,
+      "output_tokens": null
+    }
+  },
+  {
+    "case": "bad_image",
+    "correct": false,
+    "seconds": 15.02,
+    "report": {
+      "outcome": "failed",
+      "reason": "unavailable",
+      "analysis": null,
+      "evidence": {},
+      "cached": false,
+      "prompt_tokens": null,
+      "output_tokens": null
+    }
+  },
+  {
+    "case": "db_pool_exhaustion",
+    "correct": false,
+    "seconds": 15.025,
+    "report": {
+      "outcome": "failed",
+      "reason": "unavailable",
+      "analysis": null,
+      "evidence": {},
+      "cached": false,
+      "prompt_tokens": null,
+      "output_tokens": null
+    }
+  },
+  {
+    "case": "latency_spike",
+    "correct": false,
+    "seconds": 15.032,
+    "report": {
+      "outcome": "failed",
+      "reason": "unavailable",
+      "analysis": null,
+      "evidence": {},
+      "cached": false,
+      "prompt_tokens": null,
+      "output_tokens": null
+    }
+  },
+  {
+    "case": "dns_block",
+    "correct": false,
+    "seconds": 15.017,
+    "report": {
+      "outcome": "failed",
+      "reason": "unavailable",
+      "analysis": null,
+      "evidence": {},
+      "cached": false,
+      "prompt_tokens": null,
+      "output_tokens": null
+    }
+  }
+]

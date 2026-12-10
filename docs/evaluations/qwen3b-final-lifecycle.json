@@ -1,0 +1,7 @@
+{
+  "actual_forbidden_kubernetes_403": 12,
+  "application_denials": "passed",
+  "remaining_evaluation_pods": 0,
+  "original_ready_deployments": 7,
+  "argo_healthy_synced": true
+}

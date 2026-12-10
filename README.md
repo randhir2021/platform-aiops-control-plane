@@ -2,7 +2,7 @@
 
 A local-first DevOps portfolio demonstrating policy-gated AI assistance, read-only
 incident triage, and reviewed GitOps delivery. **Current scope: TASK-06 local
-fault-evaluation harness; accuracy acceptance is not yet met.** TASK-05 merged in
+fault-evaluation harness; live classification acceptance passed at 9/10 (90%).** TASK-05 merged in
 PR #6. Three instrumented sample services, local observability, a bounded LLM
 gateway, scoped MCP/RCA and policy-gated canaries remain included. See
 [evaluation contracts](docs/evaluation.md), [actual TASK-06 validation](docs/task06-validation.md),
@@ -72,24 +72,26 @@ Schema validation does not replace Kubernetes admission or integration tests.
 
 ## Measured local benchmark
 
-Latest cached-model live run: **0/10, FAIL**. Best earlier development run: 2/10.
-The roadmap's >=90% acceptance is **not met**. All five real faults ran twice and
-cleaned up; no failed/unknown diagnosis was converted to a success. These are small
-synthetic cause-classification measurements, with operator-assisted recovery.
+Latest live run: **9/10 (90%), PASS**, using pinned local Qwen 2.5 3B and
+compact symptom context. All five real faults ran twice and cleaned up. One
+DB-pool provider deadline failure remains incorrect; no retry or error exclusion
+was used. This meets the roadmap's fixed synthetic classification threshold.
+Earlier failed profiles remain in the validation history.
 
 | Fault | Correct / planned | Mean diagnosis s | Mean operator-assisted MTTR s | Prompt / output tokens | Cleanup |
 | --- | --- | --- | --- | --- | --- |
-| oom_killed | 0/2 | 10.210 | 21.824 | unknown | yes |
-| bad_image | 0/2 | 6.702 | 16.139 | unknown | yes |
-| db_pool_exhaustion | 0/2 | 6.741 | 18.115 | 1358 / 92 | yes |
-| latency_spike | 0/2 | 6.916 | 19.855 | 1352 / 103 | yes |
-| dns_block | 0/2 | 9.300 | 20.443 | unknown | yes |
+| oom_killed | 2/2 | 26.466 | 39.848 | 1320 / 171 | yes |
+| bad_image | 2/2 | 23.435 | 33.409 | 999 / 179 | yes |
+| db_pool_exhaustion | 1/2 | 28.404 | 41.210 | unknown | yes |
+| latency_spike | 2/2 | 22.344 | 34.570 | 1164 / 145 | yes |
+| dns_block | 2/2 | 23.185 | 35.531 | 1169 / 121 | yes |
 
 Timings start at confirmed fault observation; MTTR includes known-fixture recovery
 and three healthy probes. Tokens are provider-reported, with unavailable usage
-left unknown. See [scorecard](docs/task06-scorecard.md),
-[actual run history and limits](docs/task06-validation.md) and
-[Loom recording script](docs/task06-demo-script.md). No video was uploaded.
+left unknown. This small development set does not establish general production
+RCA accuracy or autonomous recovery performance. See
+[scorecard](docs/task06-scorecard.md), [actual history and limits](docs/task06-validation.md)
+and [Loom recording script](docs/task06-demo-script.md). No video was uploaded.
 
 ## Architecture
 
@@ -137,7 +139,7 @@ triage never receives secrets, exec, wildcard permissions, or write verbs.
 | TASK-03 | LLM gateway, budgets, cache, PII redaction, Ollama fallback | Merged in PR #4 |
 | TASK-04 | Read-only MCP, RBAC, bounded structured RCA | Merged in PR #5 |
 | TASK-05 | GitOps PR agent, canary policies, supply-chain verification | Merged in PR #6; local acceptance passed |
-| TASK-06 | Five fault scenarios, measured RCA/MTTR/token scorecard | Local harness implemented; accuracy acceptance failed |
+| TASK-06 | Five fault scenarios, measured RCA/MTTR/token scorecard | PR #7 open; local 9/10 acceptance passed; review/merge pending |
 | TASK-07 | Optional Crossplane self-service and ephemeral environments | Later |
 | TASK-08 | Optional right-sizing, autoscaling, dry-run resource reaper | Later |
 

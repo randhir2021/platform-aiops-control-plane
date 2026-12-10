@@ -28,8 +28,18 @@ Require cause in new completions; previously saved reports without it remain
 readable as unknown. Score classification plus cited native evidence, never a
 model's unsupported self-assessment. Count every planned failure in the denominator.
 
-Use the existing exact cached local Qwen model, temperature zero, no cache and one
-bounded RCA call per trial. Preserve actual Ollama token counts separately from
+Pin an exact cached local Qwen model, temperature zero, no cache and one bounded
+RCA call per trial. After failed 0.5B runs, the user authorized one free larger
+model download up to 2 GB: Qwen 2.5 3B (1,929,912,432 bytes). Verify the official
+manifest and every blob and retain the Qwen Research License. No cloud inference
+is used. Do not attribute improvement solely to model size: the final profile also
+compacts repeated routing metadata and requests concise explanations. Full source
+links and sanitized evidence remain in reports. The scorer and case denominator
+remain unchanged. A selected route shares a total 30-second inference budget,
+allowing one 30-second attempt or two shorter attempts. With the unchanged
+25-second MCP deadline and pre-inference elapsed-time check, the approximately
+60-second overall bound remains. Refresh the same ten-minute read-only identity
+between five-case repetitions, without extending permissions or retrying diagnoses. Preserve actual Ollama token counts separately from
 UTF-8 work units. No metrics are invented for missing provider counts or cache hits.
 Report diagnosis duration and operator-assisted MTTR with explicit timing bounds.
 The known healthy fixture recovery is not model-selected or autonomous remediation.

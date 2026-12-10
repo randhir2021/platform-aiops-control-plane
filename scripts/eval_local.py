@@ -39,8 +39,8 @@ from scripts.triage_local import provision
 
 DIRECTORY = STATE / "task06"
 TAG = "docker.io/library/platform-aiops-demo:task06"
-MODEL = "qwen2.5:0.5b"
-MODEL_DIGEST = "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67"
+MODEL = "qwen2.5:3b"
+MODEL_DIGEST = "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
 LOCK = DIRECTORY / "evaluation.lock"
 ACTIVE = DIRECTORY / "active.json"
 
@@ -453,8 +453,6 @@ def benchmark_owned(repetitions: int) -> bool:
         if lock["model_digest"] != MODEL_DIGEST or lock["model"] != MODEL:
             raise RuntimeError("Model lock mismatch")
         metadata.update(lock)
-        # Short-lived token stays in memory; reuse the existing read-only role.
-        config = provision()
         gateway = Gateway(
             Policy(
                 providers=(
@@ -463,7 +461,7 @@ def benchmark_owned(repetitions: int) -> bool:
                         kind="ollama",
                         endpoint="http://127.0.0.1:11434",
                         model=MODEL,
-                        timeout_seconds=15.0,
+                        timeout_seconds=30.0,
                     ),
                 ),
                 tenants=(
@@ -478,6 +476,8 @@ def benchmark_owned(repetitions: int) -> bool:
         )
         with ollama():
             for repetition in range(1, repetitions + 1):
+                # Refresh the same read-only identity between bounded five-case batches.
+                config = provision()
                 for case in CASES:
                     result = trial(image, case, repetition, run_id, config, gateway)
                     trials.append(result)

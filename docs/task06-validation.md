@@ -6,8 +6,12 @@ was local only, without publication or merge. No cloud deployment, paid inferenc
 purchase, protection change or automation change was performed. TASK-07/08 did
 not start. TASK-05's publication exception does not authorize this release.
 
-**The harness is implemented; the roadmap's >=90% accuracy acceptance is not met.**
-The best completed live development run achieved 2/10. All five faults actually
+**Current local acceptance: PASS, 9/10 (90%).** The approved 3B/compact-profile
+run completed all ten trials, counted one provider deadline failure as incorrect,
+and verified cleanup and workload preservation. PR #7 remains subject to GitHub
+checks and the original review-age hold; it has not merged.
+
+The initial 0.5B checkpoint did not meet accuracy acceptance; its best run was 2/10. All five faults actually
 ran through the existing MCP child and cached local model, with deterministic
 owned-Pod cleanup and healthy restoration. Do not describe structural execution
 or passing safety tests as a passing RCA benchmark.
@@ -42,7 +46,7 @@ See the final gate record below for the final test count.
 | OPA | 10/10 policy tests passed |
 | Strict offline Kubeconform | 41/41 resources valid, zero skipped; includes all six fixture Pod variants |
 | Trivy configuration/dependencies | Zero HIGH/CRITICAL findings with cached data |
-| pytest | 275 passed; whole measured source set 63% coverage; deterministic rubric 100% |
+| pytest | 281 passed; whole measured source set 63% coverage; deterministic rubric 100% |
 | Changed TASK-06 fixture image | Native offline Trivy passed with zero HIGH/CRITICAL findings |
 
 The final combined lint/security/test invocation passed after the last safety guard
@@ -72,6 +76,7 @@ The symptom/citation scoring rules were not relaxed to turn failures into passes
 | [2fc22db0](evaluations/2fc22db0639b41aeada9cfee5b441dca/scorecard.md) | 2/10 | 10/10 | Yes | Required cause; only OOM classifications correct; unknowns/incorrect citations failed |
 | [67d38910](evaluations/67d389109c8d45229c4bd98295f4e3f8/scorecard.md) | 0/10 | 10/10 | Yes | Schema-first response remained inconsistent; insufficient outcomes/wrong labels failed |
 | [50f3a758](evaluations/50f3a758e13a46fa9d3a95c57beee92e/scorecard.md) | 0/10 | 10/10 | Yes | Final schema-grounded cached-model run; insufficient/invalid/wrong predictions failed |
+| [ccd24b7e](evaluations/ccd24b7e59b54ff08a36e9bdea62403f/scorecard.md) | **9/10 (90%), PASS** | 10/10 | Yes | Approved 3B/compact profile; one DB-pool provider deadline miss counted incorrect |
 
 Each linked directory includes actual sanitized reports and metadata. The initial
 run predates source-hash recording and identifies a dirty base HEAD; later runs
@@ -84,8 +89,9 @@ JSON-only decoding, a compact prompt, both generate/chat APIs and uniform catego
 examples. They still failed classification. [Their actual outputs](evaluations/development-replays/)
 are development evidence only: they do not inject faults, collect fresh MCP data,
 measure recovery or count toward end-to-end acceptance. No alternate paid/cloud
-model was used. Only `qwen2.5:0.5b` is cached in the repository/user model locations.
-A larger model download requires a change to the original cached-only instruction.
+model was used. At that checkpoint only `qwen2.5:0.5b` was cached. The user subsequently
+authorized one free larger local model download up to 2 GB; see the approved
+model profile below.
 
 ## Measurement boundaries and retained limits
 
@@ -119,7 +125,7 @@ Passing offline checks do not waive the missed benchmark acceptance. At the
 initial checkpoint publication remained held; no subsequent roadmap task was
 authorized by that checkpoint.
 
-The last native image scan covered exactly Docker image
+The initial checkpoint native image scan covered exactly Docker image
 `sha256:3fdc3ef58ec8140b30ead7dab505903dffbfb8ed00bce2c2acba5e01db5483bd`;
 its scanner metadata identity equaled the Docker identity and contained zero
 HIGH/CRITICAL findings. Trivy 0.77.0 used database UpdatedAt
@@ -131,7 +137,8 @@ operator setup safety, not the RCA prompt/rubric or fixture image. Its negative
 regression and a separate real healthy-fixture lifecycle check are recorded at the
 local checkpoint. No scored run is represented as having exercised later source.
 Usage is unknown on failed output paths that do not retain completion metrics; no
-full cost/token total is claimed for these failed suites.
+full cost/token total is claimed for suites with unavailable usage, including the
+passing run with one failed provider call.
 
 Final native lifecycle verification completed two consecutive healthy-fixture cycles
 with six passing checkout probes, zero remaining evaluation Pods, seven original
@@ -150,5 +157,71 @@ No auto-merge setting is enabled. Merge requires all five real faults, a complet
 live scorecard with at least 9/10 correct diagnoses, verified cleanup/preservation,
 passing repository and GitHub checks on the reviewed head, and applicable review
 requirements. Failed runs remain part of the evidence history. TASK-07/08 remain
-out of scope. The original cached-model-only constraint still applies until the
-user authorizes a model download; publication itself grants no such permission.
+out of scope. Publication itself granted no model-download permission. The user later explicitly
+authorized the one-model download in response to the separate approval question.
+
+## Approved larger local model and bounded profile
+
+The user approved one free larger local Ollama model, up to 2 GB. The operator
+downloaded Qwen 2.5 3B from the official registry: **1,929,912,432 bytes**, without
+cloud inference, purchase or a new native runtime. The retained pinned Ollama
+0.40.21 archive/executable checks passed. The official model-manifest identity and
+all five referenced blob sizes/SHA-256 hashes matched. See
+[download receipt](evaluations/qwen2.5-3b-download.json),
+[original manifest](evaluations/qwen2.5-3b-manifest.json) and
+[Qwen Research License](../schemas/licenses/Qwen2.5-3B.txt). The 0.5B cache was
+preserved; weights are not committed.
+
+Balanced saved-evidence calibration (not acceptance) initially timed out at 15s
+on all five cases. A 30s attempt with the verbose profile yielded 2/5. Compact
+context plus concise response instructions yielded 5/5 in approximately 17-23s.
+All three actual calibration outputs are retained with the development replays.
+Routing source URLs/top-level names are omitted only from inference; reports
+retain concrete source links and sanitized records. Symptoms, citation validation,
+case labels, cache-disabled policy and scoring rules did not change. This is a
+combined model/profile change, not a controlled claim about model size alone.
+
+The selected tenant route now shares the existing total 30-second inference
+budget: one attempt up to 30s or two attempts whose timeouts sum to <=30s. The
+25s MCP deadline and approximately 60s overall RCA bound remain. Five boundary
+regressions exercise accepted/rejected single/fallback routes and unrelated
+provider isolation; provenance compaction has its own regression. No direct
+cluster-write authority is added. The same scoped ten-minute triage identity is
+refreshed between five-case repetitions without retrying failed diagnoses.
+
+## Fresh live acceptance with the approved profile
+
+`./scripts/local-windows.ps1 -Targets @('eval-prepare', 'eval')` rebuilt and scanned
+the changed image, then ran all five fresh faults twice through real MCP and local
+Ollama. Run `ccd24b7e59b54ff08a36e9bdea62403f` returned exit 0 and **9/10 (90%)**.
+OOM, bad image, latency and DNS were 2/2; DB pool was 1/2. The first DB-pool
+provider request expired at its bound, returned unavailable, and remains incorrect.
+There was no per-trial retry, cache-hit diagnosis or missing-trial exclusion.
+All ten cleanups and healthy restorations passed. The seven original Deployment
+UIDs/generations/templates and Argo Application/Rollout state passed preservation.
+All recorded agent/runner source fingerprints matched the final source at export.
+
+The final combined `lint security test` invocation passed with **281 tests** and
+63% total measured coverage; deterministic rubric coverage remains 100%. The
+changed fixture image is pinned in `eval-runtime.lock.json`; native Trivy reported
+zero HIGH/CRITICAL findings against the retained database. As with earlier runs,
+newer vulnerabilities and native model/runtime vulnerability auditing are outside
+that scan. Model weights were checksum-verified, not claimed to have a publisher
+signature or security audit.
+
+Only the final model/profile is represented by this passing score. The earlier
+failed live runs and saved-evidence calibration remain visible. The ten-trial
+sample is small and in development; future evidence/load may yield a different
+rate. No production accuracy, autonomous MTTR or causal quality of every word of
+model prose is inferred. The original approximately 60s RCA bound and all
+security/citation/scoring gates remain in force. Normal GitHub validation on the
+published head and the 24h review age are still required before merge.
+
+After acceptance, the renewed triage identity again received all twelve actual
+Kubernetes 403 denials and passed the application-denial checks. Final reads
+confirmed zero evaluation Pods, seven ready original Deployments and a healthy,
+synced TASK-05 application. See [final lifecycle result](evaluations/qwen3b-final-lifecycle.json).
+The native Trivy report's image identity matched the exact Docker image
+`sha256:913b62b28867bcdeb9ed36136080582734712e427e2d8ffee01facf598f23196`
+with zero HIGH/CRITICAL findings; [image verification](evaluations/qwen3b-image-verification.json)
+records that identity, database timestamp and raw-report checksum.

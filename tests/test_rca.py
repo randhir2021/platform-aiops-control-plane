@@ -193,13 +193,48 @@ def test_runner_auth_config_and_collection_failures(cluster: Cluster) -> None:
     with patch.object(rca, "collect", new_callable=AsyncMock) as collect:
         assert rca.run(cluster, gateway, "missing", incident).reason == "denied"
         collect.assert_not_called()
-    slow = rca.Gateway(policy(providers=(provider(timeout_seconds=16.0),)))
+    slow = rca.Gateway(policy(providers=(provider(timeout_seconds=31.0),)))
     with patch.object(rca, "collect", new_callable=AsyncMock) as collect:
         assert rca.run(cluster, slow, "a", incident).reason == "invalid_config"
         collect.assert_not_called()
     for error in (TriageError("denied"), TimeoutError()):
         with patch.object(rca, "collect", new_callable=AsyncMock, side_effect=error):
             assert rca.run(cluster, gateway, "a", incident).outcome == "failed"
+
+
+@pytest.mark.parametrize(
+    "timeouts,route,allowed",
+    [
+        ((30.0,), ("local",), True),
+        ((30.1,), ("local",), False),
+        ((15.0, 15.0), ("first", "local"), True),
+        ((16.0, 15.0), ("first", "local"), False),
+        ((120.0, 20.0), ("local",), True),
+    ],
+)
+def test_rca_attempt_deadlines_share_one_route_budget(
+    cluster: Cluster, timeouts: tuple[float, ...], route: tuple[str, ...], allowed: bool
+) -> None:
+    from unittest.mock import AsyncMock
+
+    from test_llm import provider
+
+    from platform_aiops.llm import TenantPolicy
+
+    names = ("local",) if len(timeouts) == 1 else ("first", "local")
+    gateway = rca.Gateway(
+        policy(
+            providers=tuple(
+                provider(name, timeout_seconds=timeout)
+                for name, timeout in zip(names, timeouts, strict=True)
+            ),
+            tenants=(TenantPolicy(tenant="a", providers=route, max_calls=2, max_units=10000),),
+        )
+    )
+    with patch.object(rca, "collect", AsyncMock(return_value={})) as collect:
+        result = rca.run(cluster, gateway, "a", Incident(service="payment"))
+    assert result.reason == ("no_evidence" if allowed else "invalid_config")
+    assert collect.call_count == int(allowed)
 
 
 def test_numeric_resource_links_remain_concrete() -> None:
@@ -220,3 +255,29 @@ def test_numeric_resource_links_remain_concrete() -> None:
         {"e1": Evidence(source=source, records=[{"text": "error"}], truncated=False)},
     )
     assert report.evidence["e1"].source == source
+
+
+def test_compact_prompt_keeps_full_provenance_in_report() -> None:
+    source = "k8s://local/api/v1/namespaces/platform-aiops/pods/payment-example-a/log"
+    output = json.dumps(
+        dict(
+            outcome="hypothesis",
+            hypothesis="Observe timeout",
+            evidence_ids=["e1"],
+            uncertainty="Synthetic only",
+        )
+    )
+    gateway = Mock(complete=Mock(return_value=Completion(text=output, provider="local")))
+    item = Evidence(
+        source=source,
+        records=[
+            {"name": "payment-example-a", "object": "payment-example-a", "text": "observed timeout"}
+        ],
+        truncated=False,
+    )
+    report = analyze(gateway, "a", Incident(service="payment"), {"e1": item})
+    assert report.evidence["e1"].source == source
+    assert report.evidence["e1"].records[0]["name"] == "payment-example-a"
+    prompt = gateway.complete.call_args.args[1].text
+    assert source not in prompt and "payment-example-a" not in prompt
+    assert "observed timeout" in prompt

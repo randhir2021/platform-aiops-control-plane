@@ -1,0 +1,156 @@
+[
+  {
+    "case": "oom_killed",
+    "correct": false,
+    "seconds": 30.019,
+    "report": {
+      "outcome": "failed",
+      "reason": "unavailable",
+      "analysis": null,
+      "evidence": {},
+      "cached": false,
+      "prompt_tokens": null,
+      "output_tokens": null
+    }
+  },
+  {
+    "case": "bad_image",
+    "correct": false,
+    "seconds": 30.022,
+    "report": {
+      "outcome": "failed",
+      "reason": "unavailable",
+      "analysis": null,
+      "evidence": {},
+      "cached": false,
+      "prompt_tokens": null,
+      "output_tokens": null
+    }
+  },
+  {
+    "case": "db_pool_exhaustion",
+    "correct": true,
+    "seconds": 29.512,
+    "report": {
+      "outcome": "hypothesis",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "hypothesis",
+        "hypothesis": "The incident is caused by a database connection pool acquisition timeout, which is indicated by the log record showing a database connection pool acquisition timed out.",
+        "evidence_ids": [
+          "e3"
+        ],
+        "uncertainty": "The incident is attributed to a database connection pool acquisition timeout, but other potential causes such as OOMKilled, bad_image, or latency_spike could not be ruled out based on the provided evidence.",
+        "cause": "db_pool_exhaustion"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-ad8f76e4c742c",
+          "records": [
+            {
+              "name": "eval-ad8f76e4c742c",
+              "phase": "Running",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": true,
+                  "restarts": 0,
+                  "waiting_reason": "",
+                  "terminated_reason": ""
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [],
+          "truncated": true
+        },
+        "e3": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-ad8f76e4c742c/log",
+          "records": [
+            {
+              "text": "{\"event\": \"request.completed\", \"status\": 503, \"duration_ms\": 50.264, \"message\": \"database connection pool acquisition timed out; capacity=2 active=2\"}\n"
+            }
+          ],
+          "truncated": false
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 665,
+      "output_tokens": 115
+    }
+  },
+  {
+    "case": "latency_spike",
+    "correct": false,
+    "seconds": 30.012,
+    "report": {
+      "outcome": "failed",
+      "reason": "unavailable",
+      "analysis": null,
+      "evidence": {},
+      "cached": false,
+      "prompt_tokens": null,
+      "output_tokens": null
+    }
+  },
+  {
+    "case": "dns_block",
+    "correct": true,
+    "seconds": 23.875,
+    "report": {
+      "outcome": "hypothesis",
+      "reason": "model_assessment",
+      "analysis": {
+        "outcome": "hypothesis",
+        "hypothesis": "The incident is likely caused by a DNS block, as evidenced by the DNS resolution failure reported in the log.",
+        "evidence_ids": [
+          "e3"
+        ],
+        "uncertainty": "The incident could also be caused by other factors not directly supported by the available evidence.",
+        "cause": "dns_block"
+      },
+      "evidence": {
+        "e1": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-afc903ddeb6ee",
+          "records": [
+            {
+              "name": "eval-afc903ddeb6ee",
+              "phase": "Running",
+              "containers": [
+                {
+                  "name": "payment",
+                  "ready": true,
+                  "restarts": 0,
+                  "waiting_reason": "",
+                  "terminated_reason": ""
+                }
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "e2": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/events",
+          "records": [],
+          "truncated": true
+        },
+        "e3": {
+          "source": "k8s://local/api/v1/namespaces/platform-aiops/pods/eval-afc903ddeb6ee/log",
+          "records": [
+            {
+              "text": "{\"event\": \"request.completed\", \"status\": 503, \"duration_ms\": 1001.145, \"message\": \"DNS resolution failed: temporary name lookup failure\"}\n"
+            }
+          ],
+          "truncated": false
+        }
+      },
+      "cached": false,
+      "prompt_tokens": 653,
+      "output_tokens": 82
+    }
+  }
+]

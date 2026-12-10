@@ -192,7 +192,20 @@ def analyze(
         )
         for key, value in evidence.items()
     }
-    context = json.dumps({key: value.model_dump() for key, value in evidence.items()})
+    # Routing metadata stays in the report; inference needs symptoms and stable evidence IDs.
+    context = json.dumps(
+        {
+            key: {
+                "records": [
+                    {k: v for k, v in record.items() if k not in {"name", "object"}}
+                    for record in item.records
+                ],
+                "truncated": item.truncated,
+            }
+            for key, item in evidence.items()
+        },
+        separators=(",", ":"),
+    )
     if len(context.encode()) > 32_768:
         return Report(outcome="failed", reason="context_limit")
     text = (
@@ -201,7 +214,8 @@ def analyze(
         "Use outcome hypothesis when an observation directly supports a cause; "
         "cite only nonempty evidence IDs containing that actual symptom. "
         "Empty or truncated other evidence does not negate a direct observation. "
-        "Explain the symptom briefly and state uncertainty. "
+        "Keep hypothesis and uncertainty each to one short sentence, at most 120 characters. "
+        "Do not list unobserved alternative causes. "
         "Choose cause from observed symptoms: oom_killed for OOMKilled termination; "
         "bad_image for unavailable images or image pull failures; "
         "db_pool_exhaustion for database connection pool acquisition timeouts; "
@@ -220,7 +234,7 @@ def analyze(
         cause.pop("default", None)
         schema_object["properties"]["cause"] = cause
         schema_object["required"].append("cause")
-        schema = json.dumps(schema_object)
+        schema = json.dumps(schema_object, separators=(",", ":"))
         # Ollama's format constrains decoding; also ground the model in the actual field contract.
         text += "\nResponse JSON schema: " + schema
         if len(text.encode()) + len(schema.encode()) > 8192:
@@ -260,10 +274,11 @@ def run(config: Cluster, gateway: Gateway, tenant: str, incident: Incident) -> R
     start = time.monotonic()
     try:
         incident = Incident.model_validate(incident.model_dump())
-        if tenant not in {t.tenant for t in gateway.policy.tenants}:
+        route = next((t.providers for t in gateway.policy.tenants if t.tenant == tenant), ())
+        if not route:
             return Report(outcome="failed", reason="denied")
-        # Immutable gateway timeouts make two provider attempts fit the overall deadline.
-        if any(p.timeout_seconds > 15 for p in gateway.policy.providers):
+        # One longer local attempt or two shorter attempts share the same finite budget.
+        if sum(p.timeout_seconds for p in gateway.policy.providers if p.name in route) > 30:
             return Report(outcome="failed", reason="invalid_config")
         evidence = asyncio.run(collect(config, incident))
         if time.monotonic() - start > 28:

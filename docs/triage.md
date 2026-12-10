@@ -76,8 +76,9 @@ these are evidence references, not fetchable arbitrary URLs. The incident has a
 closed service enum and optional hexadecimal trace ID. Serialized context is at
 most 32 KiB and the final prompt at most 8192 UTF-8 bytes/characters; overflow
 returns `context_limit` before model use. One `Gateway.complete()` requests at
-most 512 output tokens with JSON mode. Each configured provider must have a
-timeout of at most 15 seconds. The existing gateway alone owns tenant/global
+most 512 output tokens with JSON mode. The selected tenant route has at most 30 seconds total provider-attempt time:
+one local attempt of up to 30 seconds or two attempts whose timeouts sum to at
+most 30 seconds. Unselected tenant/provider configuration cannot consume this budget. The existing gateway alone owns tenant/global
 budgets, redaction, cache and at most one fallback. No new ledger, cache, retry,
 model process manager or paid-provider call is introduced. Collection plus two
 bounded provider attempts targets a maximum 60-second run, subject to OS
@@ -123,6 +124,11 @@ are saved under `.cache/local/task04/acceptance.json`; no bearer token is saved.
 Remove only `deploy/triage/rbac.yaml` using the explicit project kubeconfig to
 revoke this identity's access, and stop owned local test processes. Existing
 workloads/telemetry remain intact. Never use `down-local` merely to remove triage.
+
+TASK-06 omits redundant source URLs and top-level routing names from inference
+context, while reports retain complete source links and sanitized evidence. This
+reduces CPU inference work without filtering symptoms or changing citation IDs.
+The response requests short explanations; strict output validation remains in force.
 
 TASK-06 adds optional validated `Incident.pod_name` for a trusted caller to select
 one Pod within the same fixed scope. The finite plan becomes get Pod, list/filter

@@ -24,7 +24,7 @@ flowchart LR
 Start the existing Docker Desktop Linux engine and owned TASK-02 cluster; retain
 TASK-05's healthy local Argo application. Use the existing Python 3.13 environment,
 checksum-pinned native tools and cached Trivy database. The evaluator expects
-cached Ollama 0.40.21 and the exact `qwen2.5:0.5b` digest in
+cached Ollama 0.40.21 and the exact `qwen2.5:3b` digest in
 `eval-runtime.lock.json`; it never pulls a model. On Windows it verifies the retained
 official archive checksum and executable before starting its own loopback runtime.
 On other systems, start the already installed local runtime with that cached model.
@@ -48,8 +48,26 @@ rescan after source changes; digest identities can change with the build inputs.
 `make eval` requires the prepared image already in the node cache. Runtime/model
 download, cluster startup and image build are excluded from diagnosis/recovery
 timings. Missing tools, image, model, API or permissions fail; mocks are not a
-fallback. Longer optional `--repetitions` runs remain subject to the ten-minute
-triage token lifetime and finite gateway budget; expirations count as failures.
+fallback. The same scoped ten-minute triage identity is refreshed between five-case
+repetitions. Each batch remains subject to token expiry and the finite gateway
+budget; authentication failures count as failures, without a diagnosis retry.
+
+The user approved one free larger local model download after the 0.5B failures.
+The official 3B manifest declares 1,929,912,432 bytes, under 2 GB; all five referenced
+blobs were verified. See [download verification](evaluations/qwen2.5-3b-download.json),
+[manifest](evaluations/qwen2.5-3b-manifest.json) and
+[Qwen Research License](../schemas/licenses/Qwen2.5-3B.txt). Model weights are ignored
+local cache files, never Git artifacts. This is not an Apache-2.0 model license.
+
+For another authorized local installation, start the checksum-verified runtime
+with `OLLAMA_HOST=127.0.0.1:11434`, `OLLAMA_NO_CLOUD=1` and `OLLAMA_MODELS` pointing
+to the repository's ignored `.cache/ollama/models`, then use that runtime's
+`ollama pull qwen2.5:3b`. First compare the official manifest size/digest with the
+retained manifest; afterward verify every blob size/SHA-256 and the cached tag's
+reported identity against `eval-runtime.lock.json`. A changed tag must fail; never
+silently substitute another model. Stop only the runtime you started. Normal
+`make eval` never downloads or chooses models, and fails before fault creation if
+the exact cached identity is missing.
 
 ## Actual faults
 
@@ -70,7 +88,9 @@ The original deployments and Argo desired state are never the fault target.
 Logs contain measured duration and natural error messages, not the expected cause
 field. Successful requests exceeding a 200ms fixture budget emit a latency warning.
 MCP projects only container readiness/restarts/waiting/termination reasons, scoped
-events and bounded logs. It omits Pod specs, fixture environment and owner labels.
+events and bounded logs. It omits Pod specs, fixture environment and owner labels. Inference additionally
+omits repeated source URLs and top-level routing names; complete source links
+and sanitized records remain in the report for citation auditing.
 Targeted collection reads the opaque Pod, filters events to that Pod and reads logs
 only when its allowed service container is ready. No model-selected tools run.
 
@@ -95,6 +115,12 @@ every word of model prose. Review the exported hypotheses alongside the score.
 The default denominator is ten: two runs of all five faults. At least nine must
 be correct. This small, fixed synthetic sample is not a population accuracy estimate,
 production readiness claim or evidence of general incident RCA ability.
+
+The selected route has a total provider-attempt deadline budget of 30 seconds;
+the 3B evaluator uses one local attempt with no fallback. MCP remains bounded at
+25 seconds and the full RCA target remains approximately 60 seconds, subject to
+OS scheduling. Concise responses and compact routing metadata reduce inference
+work without changing the symptom data or the rubric.
 
 Diagnosis seconds start at confirmed fault observation and include MCP collection,
 OPA/API reads, local model loading/inference and output validation. This is not

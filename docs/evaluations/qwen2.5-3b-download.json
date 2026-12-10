@@ -1,0 +1,8 @@
+{
+  "model": "qwen2.5:3b",
+  "manifest_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "bytes": 1929912432,
+  "source": "https://registry.ollama.ai/v2/library/qwen2.5/manifests/3b",
+  "verified_blobs": 5,
+  "download_complete": true
+}
