@@ -2,8 +2,8 @@
 
 `platform_aiops.llm` is a synchronous host-side library for trusted Python callers.
 It does not expose an unauthenticated server. TASK-02's HTTP checkout gateway is
-a separate sample application. No RCA, MCP tools, model-driven actions or agent
-integration are implemented here.
+a separate sample application. The gateway itself has no tools or execution path;
+[TASK-04](triage.md) separately integrates it with finite read-only MCP/RCA.
 
 ```mermaid
 flowchart LR
@@ -69,7 +69,7 @@ provider attempts return `unavailable`. No exceptions contain provider bodies.
 ## Budgets and isolation
 
 Explicit positive tenant and global limits are mandatory. Each provider attempt
-reserves one call and **UTF-8 bytes of the redacted prompt + requested maximum
+reserves one call and **UTF-8 bytes of the redacted prompt and optional inline schema + requested maximum
 output tokens** before transmission. These are conservative application work
 units, not a tokenizer count, dollar estimate, or billing guarantee. Failed and
 timed-out attempts are never refunded. The provider receives a bounded generation
@@ -84,8 +84,9 @@ must come from trusted authentication; tenant strings and `synthetic-demo` label
 are not authentication or a detector of real customer data. Do not create a fresh
 gateway per request. Separate tenants share a global cap but have separate ledgers.
 
-Successful results are cached by SHA-256 of tenant, redacted prompt, purpose and
-output cap. Model/provider policy is immutable per cache instance. Raw prompts are
+Successful results are cached by SHA-256 of tenant, redacted prompt, purpose,
+output cap, response format and optional redacted schema. Model/provider policy is
+immutable per cache instance. Raw prompts are
 never cache keys. Different secrets that produce the same redacted prompt may
 share a result within one tenant. Cross-tenant hits are prohibited. Hits consume
 no new provider budget and remain usable after exhaustion. The shared LRU capacity
@@ -146,3 +147,15 @@ References: [Ollama generate API](https://docs.ollama.com/api/generate),
 [Qwen model](https://ollama.com/library/qwen2.5:0.5b),
 [decision](adr/006-bounded-llm-gateway.md),
 [actual validation](task03-validation.md).
+
+TASK-04 adds `Prompt.response_format="json"` and an optional inline
+`response_schema` string (at most 4096 characters, object root, at most 12 nested
+levels, no `$` reference/metaschema keys). The adapter sends Ollama `format`, or
+OpenAI-style `json_object`/`json_schema` response formatting. Schemas are trusted
+caller configuration, never selected by model text. They are redacted and
+revalidated before sending, included in the cache key, and charged as UTF-8 work
+units per attempt. If redaction makes a schema invalid, fail without transmission.
+These checks bound input; they do not implement a general JSON Schema compiler.
+Only local Ollama schema-constrained inference was exercised. Remote structured
+output compatibility remains unverified. The RCA caller separately validates
+the returned JSON and citations; JSON mode is not proof of correct structure or cause.

@@ -1,6 +1,7 @@
 # Offline Kubernetes schemas
 
-The Namespace, ConfigMap, Secret, Service, and Deployment schemas are the strict
+The Namespace, ConfigMap, Secret, Service, Deployment, ServiceAccount, Role, and
+RoleBinding schemas are the strict
 standalone schemas for Kubernetes
 1.35.0, from [yannh/kubernetes-json-schema](https://github.com/yannh/kubernetes-json-schema),
 commit `7464e8eb55dab7063a4e6cb6cd6e2ed19f399580`. The upstream license is included.

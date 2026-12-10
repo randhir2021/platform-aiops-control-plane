@@ -36,11 +36,13 @@ the Dockerfile uses the matching Python base digest. See
 All services are ClusterIP. Host access is through explicit `127.0.0.1`
 port-forwards with the private project kubeconfig and fixed context. Workloads
 have no Kubernetes API credentials. The host lifecycle process has Docker and
-cluster-administrator access to this disposable cluster; future triage agents must
-not inherit that authority. The existing read-only Rego specification still
-describes future TASK-04 tooling, not an implemented agent.
+cluster-administrator access to this disposable cluster. TASK-04 triage uses a
+separate restricted identity, matching the narrowed runtime Rego specification.
 
 Tempo/Loki store data on capped emptyDirs, and Grafana stores its SQLite database
 the same way. Pod replacement can lose data; `down-local` intentionally destroys
 all demo telemetry and credentials. Tail sampling state is also in memory. The
 stack is designed for short synthetic runs, not durable retention or load tests.
+
+TASK-04 adds a separate host-side [MCP/RCA boundary](triage.md). Its restricted
+ServiceAccount does not inherit this lifecycle process's kubeconfig or authority.

@@ -33,4 +33,19 @@ injected credential. Only numeric loopback HTTP is allowed for Ollama. The libra
 does not execute model text or provide tools. Escape returned text when rendering.
 Budgets and cache are bounded per instance, in memory, and reset on restart; they
 are not account spending limits. Read [the actual guarantees and limitations](docs/llm-gateway.md)
-before integrating the API. TASK-04 authorization and tools remain unimplemented.
+before integrating the API.
+
+## TASK-04 triage boundary
+
+Use only synthetic cluster data and authenticated trusted host callers. The MCP
+process receives a short-lived namespaced triage identity, never lifecycle/admin
+credentials. OPA and Kubernetes RBAC both authorize the narrow reads described in
+[the triage contracts](docs/triage.md). Do not attach additional roles to this
+identity. Application schemas reject log-follow, but Kubernetes RBAC cannot
+distinguish it from an allowed pods/log GET if a token is stolen. Host processes
+running as the operator are not isolated from that user's admin files by stdio.
+
+Projected evidence is redacted before model transmission/persistence; validated
+resource routing names remain intact. Redaction is incomplete. Model JSON and
+citations are validated and never executed; prompt injection can still corrupt
+conclusions. No tools accept shell commands, remediation or arbitrary URLs.
