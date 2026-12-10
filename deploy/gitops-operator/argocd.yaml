@@ -1,0 +1,48 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: task05
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/randhir2021/platform-aiops-control-plane.git
+  destinations:
+    - namespace: platform-delivery
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: argoproj.io
+      kind: Rollout
+    - group: argoproj.io
+      kind: AnalysisTemplate
+    - group: ''
+      kind: Service
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: task05
+  namespace: argocd
+spec:
+  project: task05
+  source:
+    repoURL: https://github.com/randhir2021/platform-aiops-control-plane.git
+    targetRevision: main
+    path: deploy/gitops
+    directory:
+      include: '*.json'
+      recurse: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: platform-delivery
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false
+    syncOptions:
+      - RespectIgnoreDifferences=true
+  ignoreDifferences:
+    - group: ''
+      kind: Service
+      jqPathExpressions:
+        - .spec.selector."rollouts-pod-template-hash"

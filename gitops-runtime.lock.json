@@ -1,0 +1,8 @@
+{
+  "argocd": "docker.io/library/platform-aiops-argocd@sha256:175bf710346e5b1609d512e2610ff80ec85422425391f0cc3e037fd9fabf89b8",
+  "redis": "docker.io/library/platform-aiops-redis@sha256:398e10ab35bd43490bfaed69a09f35df241118534c34739b1dd7a02659db1590",
+  "kyverno": "docker.io/library/platform-aiops-kyverno@sha256:5a0cd751c97aadca46a02b9cc206122259d3ffbddd6184857c72249d55d1f097",
+  "kyvernopre": "docker.io/library/platform-aiops-kyvernopre@sha256:2738c3286346d3354d1540fa54ca4ec2382ae915968b314e38c3ff87d40e52f3",
+  "application": "docker.io/library/platform-aiops-demo@sha256:b37186eae651cbbb162a716a3b02e18c4e396cfbfdf04d3f56c79d317a30f7d4",
+  "rollouts": "quay.io/argoproj/argo-rollouts:v1.11.0@sha256:33929dffd2f74bb328e16b0575c821a5afcee0c032465145b6ffd2ba491212fb"
+}

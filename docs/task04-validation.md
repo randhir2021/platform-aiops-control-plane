@@ -3,7 +3,10 @@
 TASK-03 PR #4 was squash-merged as `4e8055dcd7310ad0e998500c77b6ffdc41250210`
 before `feat/04-readonly-mcp-rca` was created. All TASK-04 work stayed in the
 existing local checkout. No push, TASK-04 PR, cloud deployment, protection change,
-paid-model request or automation change was performed. Publication remains held.
+paid-model request or automation change was performed during that validation.
+Publication was held at the time of this record. TASK-04 subsequently passed release
+checks and was squash-merged as PR #5 at `605009f` under the user's one-time exception.
+That exception is consumed; TASK-05 requires separate publication authorization.
 
 ## Repository gates
 

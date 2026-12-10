@@ -35,6 +35,7 @@ No new deployment/container security exception is introduced. Strict offline
 schemas cover all new RBAC kinds. Unit/wire tests and real restricted-credential
 Kubernetes/MCP/Ollama acceptance are distinct evidence. A schema-valid hypothesis
 is not proven causation, and no TASK-06 benchmark or direct remediation exists.
-Publication remains held; only local checkpoints are authorized.
+TASK-04 was subsequently squash-merged in PR #5 at `605009f`. Its historical
+local validation record remains below; TASK-05 requires separate publication authorization.
 
 See [contracts and limits](../triage.md) and [actual validation](../task04-validation.md).
