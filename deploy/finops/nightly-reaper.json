@@ -1,0 +1,109 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "CronJob",
+  "metadata": {
+    "name": "finops-nightly-reaper",
+    "namespace": "platform-finops",
+    "labels": {
+      "platform.aiops.io/owner": "task08-finops"
+    }
+  },
+  "spec": {
+    "schedule": "0 1 * * *",
+    "timeZone": "Asia/Kolkata",
+    "suspend": true,
+    "concurrencyPolicy": "Forbid",
+    "startingDeadlineSeconds": 300,
+    "successfulJobsHistoryLimit": 1,
+    "failedJobsHistoryLimit": 1,
+    "jobTemplate": {
+      "spec": {
+        "backoffLimit": 0,
+        "activeDeadlineSeconds": 90,
+        "template": {
+          "metadata": {
+            "labels": {
+              "platform.aiops.io/owner": "task08-finops"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 65532,
+              "runAsGroup": 65532,
+              "fsGroup": 65532,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "reaper",
+                "image": "docker.io/library/platform-aiops-finops@sha256:d27dc2d04468e7bfd31db080a7fa9dbf5cd35394fad825a9f72b6c1ef2f84a46",
+                "imagePullPolicy": "IfNotPresent",
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "readOnlyRootFilesystem": true,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "64Mi"
+                  },
+                  "limits": {
+                    "cpu": "250m",
+                    "memory": "192Mi"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "tmp",
+                    "mountPath": "/tmp"
+                  },
+                  {
+                    "name": "policy",
+                    "mountPath": "/policy",
+                    "readOnly": true
+                  }
+                ],
+                "command": [
+                  "python",
+                  "-m",
+                  "platform_aiops.cloud_reaper"
+                ],
+                "args": [
+                  "--policy",
+                  "/policy/policy.json",
+                  "--live"
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "tmp",
+                "emptyDir": {
+                  "sizeLimit": "64Mi"
+                }
+              },
+              {
+                "name": "policy",
+                "configMap": {
+                  "name": "finops-reaper-policy"
+                }
+              }
+            ],
+            "serviceAccountName": "finops",
+            "restartPolicy": "Never",
+            "terminationGracePeriodSeconds": 10
+          }
+        }
+      }
+    }
+  }
+}

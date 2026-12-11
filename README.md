@@ -1,15 +1,20 @@
 # Platform AIOps Control Plane
 
 A local-first DevOps portfolio demonstrating policy-gated AI assistance, read-only
-incident triage, and reviewed GitOps delivery. **Current scope: TASK-07 local
-Crossplane plans and owned ephemeral namespace reservations.** TASK-06 merged in
-PR #7 with live classification acceptance at 9/10 (90%). TASK-05 merged in
+incident triage, and reviewed GitOps delivery. **Current scope: TASK-08 local
+predictive sizing, autoscaling plans and a dry-run cloud-stack reaper.** TASK-07
+merged in PR #8 with local Crossplane rendering and owned namespace TTL checks.
+TASK-06 merged in PR #7 with live classification acceptance at 9/10 (90%). TASK-05 merged in
 PR #6. Three instrumented sample services, local observability, a bounded LLM
 gateway, scoped MCP/RCA and policy-gated canaries remain included. See
 [evaluation contracts](docs/evaluation.md), [actual TASK-06 validation](docs/task06-validation.md),
 [GitOps contracts](docs/gitops.md) and [triage contracts](docs/triage.md).
 TASK-07 renders service/DB/cache plans without cloud provisioning; see
 [IDP contract](docs/idp.md) and [actual validation](docs/task07-validation.md).
+TASK-08 adds advisory resource proposals, real local Prometheus/PDB checks,
+render-only Karpenter/KEDA manifests and a suspended nightly reaper. No cloud
+autoscaling, stack deletion or realized savings is claimed. See the
+[FinOps contract](docs/finops.md) and [actual validation](docs/task08-validation.md).
 
 ## Quick start
 
@@ -63,6 +68,9 @@ kubectl/KinD, and Docker Desktop. It restores PATH after each invocation.
 | `make eval-cleanup` | Recover the exact recorded evaluation Pod after an interrupted run |
 | `make idp-prepare` | Prepare checksum-locked Crossplane/Kyverno tools and CRDs |
 | `make idp-images` | Pull immutable render images and enforce fresh offline image scans |
+| `make finops-prepare` | Verify checksum-pinned Karpenter/KEDA CRDs and offline native schemas |
+| `make finops-images` | Build, scan both TASK-08 images and import only the operator into existing KinD |
+| `make finops-smoke` | Real local PromQL, PDB eviction denial and offline dry-run reaper Job acceptance |
 | `make idp-render` | Actual Crossplane rendering, strict offline schemas and Kyverno |
 | `make idp-smoke` | Operator-only namespace RBAC/admission/TTL acceptance and cleanup |
 | `make idp-reap` | Reap expired owned namespaces using injected lifecycle identity |
@@ -148,8 +156,8 @@ triage never receives secrets, exec, wildcard permissions, or write verbs.
 | TASK-04 | Read-only MCP, RBAC, bounded structured RCA | Merged in PR #5 |
 | TASK-05 | GitOps PR agent, canary policies, supply-chain verification | Merged in PR #6; local acceptance passed |
 | TASK-06 | Five fault scenarios, measured RCA/MTTR/token scorecard | Merged in PR #7; 9/10 local benchmark |
-| TASK-07 | Optional Crossplane self-service and ephemeral environments | Local Crossplane rendering and owned-namespace TTL acceptance passed |
-| TASK-08 | Optional right-sizing, autoscaling, dry-run resource reaper | Later |
+| TASK-07 | Optional Crossplane self-service and ephemeral environments | Merged in PR #8; local render and namespace TTL acceptance passed |
+| TASK-08 | Optional right-sizing, autoscaling, dry-run resource reaper | Local acceptance passed; cloud plans uninstalled, reaper suspended |
 
 See [AGENTS.md](AGENTS.md), [SECURITY.md](SECURITY.md), and the
 [PR template](.github/pull_request_template.md) before contributing. Work on one

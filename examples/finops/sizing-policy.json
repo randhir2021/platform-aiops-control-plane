@@ -1,0 +1,6 @@
+{
+  "current_cpu_millicores": 500,
+  "current_memory_mib": 512,
+  "min_replicas": 2,
+  "recent_oom": false
+}

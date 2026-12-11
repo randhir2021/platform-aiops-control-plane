@@ -1,5 +1,6 @@
 *
 !requirements.txt
+!requirements-finops.txt
 !src/
 !src/platform_aiops/
 !src/platform_aiops/*.py

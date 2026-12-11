@@ -1,0 +1,5 @@
+{
+  "operator_docker_id": "sha256:d27dc2d04468e7bfd31db080a7fa9dbf5cd35394fad825a9f72b6c1ef2f84a46",
+  "prometheus_docker_id": "sha256:3afdf809b99e932dd24ea71c241a1a2b51612266abc5052e3434aa1309565562",
+  "operator": "docker.io/library/platform-aiops-finops@sha256:d27dc2d04468e7bfd31db080a7fa9dbf5cd35394fad825a9f72b6c1ef2f84a46"
+}
