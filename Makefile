@@ -71,3 +71,13 @@ idp-smoke:
 
 idp-reap:
 	$(PYTHON) -m scripts.preview
+
+.PHONY: finops-prepare finops-images finops-smoke
+finops-prepare:
+	$(PYTHON) -m scripts.finops_prepare
+
+finops-images:
+	$(PYTHON) -m scripts.finops_images
+
+finops-smoke:
+	$(PYTHON) -m scripts.finops_local

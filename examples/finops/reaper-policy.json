@@ -1,0 +1,11 @@
+{
+  "region": "ap-south-1",
+  "account": "111122223333",
+  "grants": [
+    {
+      "arn": "arn:aws:cloudformation:ap-south-1:111122223333:stack/task08-preview-demo/11111111-2222-3333-4444-555555555555",
+      "expires_at": "2026-12-10T23:00:00Z"
+    }
+  ],
+  "allow_execute": false
+}

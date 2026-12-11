@@ -103,3 +103,42 @@ The optional Actions workflow is disabled until operator opt-in and uses protect
 base code, read-only GitHub access and a dedicated runner with projected lifecycle
 credentials. It never checks out PR code. Operator/runner/Docker trust and residual
 namespace denial-of-service risk remain explicit in [ADR-010](docs/adr/010-render-only-crossplane-owned-previews.md).
+
+## TASK-08 FinOps boundary
+
+Resource sizing is deterministic advice from a fixed numeric-loopback Prometheus
+API and a trusted operator's fresh, scoped PDB snapshot. Synthetic gauges, a
+one-hour window and a 15-minute projection do not establish real utilization,
+savings or forecast accuracy. Missing/stale/ambiguous telemetry, stale PDB status,
+unhealthy replicas and exhausted disruption budgets prevent proposals. Current
+requests and recent-OOM evidence come from reviewed operator input. No agent gets
+an apply/patch/scale/evict capability or a cloud identity. Desired-state edits
+continue to require reviewed GitOps; TASK-05's image-only PR contract is unchanged.
+
+Karpenter/KEDA resources are render-only plans; no controllers/CRDs/EC2NodeClass
+are installed. KEDA is paused. PDBs constrain voluntary eviction, not Spot loss,
+direct deletion, HPA scaling or all rollout changes. Static minimum replicas and
+zero-unavailable rolling updates add independent guards, not an HA guarantee.
+
+The separately trusted cloud reaper requires an exact account/region/stack ARN
+allowlist, reviewed expiry and ownership tags, bounded lifetime, stable status,
+disabled termination protection and fresh inventory. Dry-run is default. Execution
+additionally requires a reviewed execute-enabled policy and a fresh approved plan;
+every stack is described again before any delete. Changed input fails closed.
+The SDK accepts only injected access key/secret/session token values, disables
+ambient profiles/config/model paths, fixes the regional TLS endpoint, disables
+proxy overrides/retries and never logs SDK payloads/credentials. No secrets belong
+in policy/plan files, manifests or argv. Explicit temporary identity delivery and
+rotation remain operator responsibilities; a session token's presence alone does
+not locally authenticate or establish its expiry.
+
+Sample IAM policies contain no wildcards and bind the exact stack plus all
+ownership/expiry tags. They were not installed or evaluated by AWS. Before any
+separately authorized cloud pilot, review the stack's contents, existing service
+role and all underlying resource-delete permissions. CloudFormation has no atomic
+version/status precondition for DeleteStack: quiesce competing writers and enforce
+the reviewed tag conditions in IAM. Deletion is asynchronous, can partially fail,
+and is reported only as requested. No force deletion, retain-resource override or
+termination-protection change exists. The nightly CronJob is suspended, tokenless,
+credential-free and dry-run; the reference does not enable an automated destroyer.
+See [the exact contract](docs/finops.md) and [ADR-011](docs/adr/011-advisory-finops-bounded-cloud-reaper.md).

@@ -1,0 +1,22 @@
+{
+  "karpenter": {
+    "url": "https://raw.githubusercontent.com/kubernetes-sigs/karpenter/v1.15.2/pkg/apis/crds/karpenter.sh_nodepools.yaml",
+    "sha256": "fb236825a5685fe1af2782534e311c228a92fdf504457b0dd5d6b3327be520e9"
+  },
+  "keda": {
+    "url": "https://raw.githubusercontent.com/kedacore/keda/v2.21.1/config/crd/bases/keda.sh_scaledobjects.yaml",
+    "sha256": "af35555862a83933b074af14ad439c4b4ceabaf4daa3e9338e9b23e36d308d80"
+  },
+  "poddisruptionbudget-policy-v1": {
+    "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/7464e8eb55dab7063a4e6cb6cd6e2ed19f399580/v1.35.0-standalone-strict/poddisruptionbudget-policy-v1.json",
+    "sha256": "da73f50ad0264d73f668eecaa9959da65afe2846602a7a5c8fd51f7799d6a258"
+  },
+  "cronjob-batch-v1": {
+    "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/7464e8eb55dab7063a4e6cb6cd6e2ed19f399580/v1.35.0-standalone-strict/cronjob-batch-v1.json",
+    "sha256": "df6e1fe99d94e35944027b7bc4317039f22f49cff40c4eb1dc0b54f02fcf8940"
+  },
+  "job-batch-v1": {
+    "url": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/7464e8eb55dab7063a4e6cb6cd6e2ed19f399580/v1.35.0-standalone-strict/job-batch-v1.json",
+    "sha256": "514d04ed5540a4d6354bff1ace0bd5155c98c58bcd33a030d1500427387fa97f"
+  }
+}

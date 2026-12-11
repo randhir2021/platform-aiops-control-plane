@@ -39,3 +39,13 @@ ClusterRole/Binding and ValidatingAdmissionPolicy/Binding schemas come from the
 same immutable Kubernetes 1.35.0 commit above. Exact URLs/checksums are recorded
 in `scripts/idp-native-schemas.lock.json`. No remote fallback or missing-schema
 exemption is used.
+
+TASK-08 adds NodePool v1 from Karpenter v1.15.2 and ScaledObject v1alpha1 from
+KEDA v2.21.1. `scripts/finops.lock.json` records official immutable-version URLs
+and SHA-256 checksums. `python -m scripts.finops_prepare --schemas` verifies them
+and derives strict typed object schemas with the same Kubernetes ObjectMeta.
+It also verifies the PDB, CronJob and Job strict native schemas from the immutable
+Kubernetes commit above. Security checks use these files offline and regression
+tests reject unknown spec fields in both CRDs, the PDB and CronJob. CRDs remain
+uninstalled; validating a plan does not validate a running controller or AWS API.
+Upstream license texts are retained in `schemas/licenses/`.

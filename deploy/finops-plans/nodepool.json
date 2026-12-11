@@ -1,0 +1,63 @@
+{
+  "apiVersion": "karpenter.sh/v1",
+  "kind": "NodePool",
+  "metadata": {
+    "name": "task08-spot-graviton",
+    "labels": {
+      "platform.aiops.io/owner": "task08-finops"
+    },
+    "annotations": {
+      "platform.aiops.io/install": "render-only; requires reviewed AWS integration"
+    }
+  },
+  "spec": {
+    "template": {
+      "spec": {
+        "nodeClassRef": {
+          "group": "karpenter.k8s.aws",
+          "kind": "EC2NodeClass",
+          "name": "task08-render-only"
+        },
+        "expireAfter": "Never",
+        "requirements": [
+          {
+            "key": "kubernetes.io/arch",
+            "operator": "In",
+            "values": [
+              "arm64"
+            ]
+          },
+          {
+            "key": "karpenter.sh/capacity-type",
+            "operator": "In",
+            "values": [
+              "spot"
+            ]
+          },
+          {
+            "key": "karpenter.k8s.aws/instance-family",
+            "operator": "In",
+            "values": [
+              "c7g",
+              "m7g",
+              "r7g"
+            ]
+          }
+        ]
+      }
+    },
+    "limits": {
+      "cpu": "8",
+      "memory": "16Gi"
+    },
+    "disruption": {
+      "consolidationPolicy": "WhenEmptyOrUnderutilized",
+      "consolidateAfter": "30m",
+      "budgets": [
+        {
+          "nodes": "0"
+        }
+      ]
+    }
+  }
+}

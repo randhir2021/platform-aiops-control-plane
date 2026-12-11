@@ -1,0 +1,23 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:DescribeStacks"
+      ],
+      "Resource": [
+        "arn:aws:cloudformation:ap-south-1:111122223333:stack/task08-preview-demo/11111111-2222-3333-4444-555555555555"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/ManagedBy": "platform-aiops-task08",
+          "aws:ResourceTag/Repository": "randhir2021/platform-aiops-control-plane",
+          "aws:ResourceTag/Environment": "preview",
+          "aws:ResourceTag/Protected": "false",
+          "aws:ResourceTag/ExpiresAt": "2026-12-10T23:00:00Z"
+        }
+      }
+    }
+  ]
+}

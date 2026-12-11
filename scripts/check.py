@@ -81,7 +81,7 @@ def commands(gate: str) -> list[list[str]]:
                     "--scanners",
                     "vuln,misconfig",
                     "--file-patterns",
-                    r"pip:requirements-dev\.txt$",
+                    r"pip:requirements-(dev|finops)\.txt$",
                     "--severity",
                     "HIGH,CRITICAL",
                     "--exit-code",
